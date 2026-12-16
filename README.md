@@ -84,6 +84,12 @@
 4. 等待生成完毕。不用理会 JiYuTrainerDriver 的编译错误，因为无须生成驱动，源码里已经有生成好的驱动了
 5. 在项目目录/Release 下就有构建完成的程序了
 
+## 持续集成与发布
+
+- 推送代码或提交 Pull Request 时，GitHub Actions 会构建 Release x86 版本、校验内嵌的 Hook/驱动/Sciter 资源，并上传测试产物。
+- 推送 `v*` 标签时，工作流会检查标签与 `CURRENT_VERSION` 一致，并把 exe 和 SHA-256 文件上传到 GitHub Releases。
+- 工作流文件：`.github/workflows/ci.yml`；产物校验脚本：`tests/verify-release.ps1`。
+
 ## 使用的第三方库
 
 *第三方库已经包含在项目中，不需要您自己安装*

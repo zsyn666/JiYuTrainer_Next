@@ -1,0 +1,83 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build Release x86
+        shell: pwsh
+        run: |
+          $env:CL = '/utf-8'
+          msbuild.exe JiYuTrainer.sln /m /nologo /t:JiYuTrainer /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143 /v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify release artifact
+        shell: pwsh
+        run: ./tests/verify-release.ps1
+
+      - name: Prepare distributable
+        id: package
+        shell: pwsh
+        run: |
+          $header = Get-Content 'JiYuTrainer\AppPublic.h' -Raw
+          if ($header -notmatch '#define\s+CURRENT_VERSION\s+"([^"]+)"') {
+            throw 'CURRENT_VERSION not found'
+          }
+          $version = $Matches[1]
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match v$version"
+          }
+
+          $name = "JiYuTrainer-$version-win32.exe"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item 'Release\JiYuTrainer.exe' "dist\$name"
+          $hash = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -Encoding ascii "dist\$name.sha256"
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "asset_name=$name" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JiYuTrainer-${{ steps.package.outputs.version }}-win32
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: JiYuTrainer-${{ needs.build.outputs.version }}-win32
+          path: dist
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
