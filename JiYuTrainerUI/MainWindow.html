@@ -423,6 +423,15 @@
         .window-page.active {
              display: block;  
         }
+        #page_setting {
+            position: absolute;
+            top: 3px;
+            bottom: 25px;
+            left: 10px;
+            right: 10px;
+            overflow-y: auto;
+            vertical-scrollbar: my-v-scrollbar;
+        }
         .btn-tab {
             display: inline-block;
             padding: 5px 15px;
@@ -864,7 +873,7 @@
             <div class="tooltip" id="tooltip_fast" style="top: 100px; left: 30px; right: 30px"></div>
         </div>
         <div class="window-tooltips-bottom">
-            <div class="tooltip tooltip-vesion" style="bottom: 90px; left: 75px; width: 150px">当前版本 ：V1.7.6<br /><small>点击查看帮助</small></div>
+            <div class="tooltip tooltip-vesion" style="bottom: 90px; left: 75px; width: 180px">当前版本 ：<span id="tooltip_version"></span><br /><small>点击查看帮助</small></div>
             <div class="tooltip tooltip-jiyu-pid" style="bottom: 86px; left: 30px; width: 300px;padding-top:8px;padding-bottom:8px">StudentMain.exe PID : <span id="status_jiyu_pid">未知</span><br /><small>点击杀死极域电子教室</small></div>
             <div class="tooltip tooltip-jiyu-restart" style="bottom: 86px; left: 30px; width: 300px;padding-top:8px;padding-bottom:8px"><h4 class="m-0">极域位置</h4><span id="status_jiyu_path" style="color: #cecece">未找到极域电子教室</span></div>
             <div class="tooltip tooltip-topmost" id="tooltip_top" style="bottom: 83px; left: 83px; width: 70px">本窗口置顶</div>
@@ -924,13 +933,17 @@
                         <input type="checkbox" id="check_allow_monitor" />
                         <label for="check_allow_monitor">允许教师监视你的电脑</label>
                     </div>
-                    <div class="form-item" style="width: 280px; margin-top: 4px;" title="Custom image to replace screen captures">
-                        <label style="font-size: 12px; color: #888;">Screenshot replacement:</label>
-                        <div style="display: flex; align-items: center; gap: 4px; margin-top: 2px;">
-                            <a href="#" id="link_choose_fakescreen" class="cfg-link text-info" style="font-size: 12px; white-space: nowrap;">Choose image...</a>
-                            <span id="text_fakescreen_path" style="font-size: 11px; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px;"></span>
-                            <a href="#" id="link_clear_fakescreen" class="cfg-link text-danger" style="font-size: 11px; display: none;">Clear</a>
+                    <div class="form-check" style="width: 280px; margin-top: 4px;" title="勾选后，教师查看屏幕或截屏时看到指定的图片；真实桌面不会被发送">
+                        <input type="checkbox" id="check_fake_screen" />
+                        <label for="check_fake_screen">用指定图片替换屏幕截图</label>
+                    </div>
+                    <div class="form-item" style="width: 280px; margin-top: 2px;">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <a href="#" id="link_choose_fakescreen" class="cfg-link text-info" style="font-size: 12px; white-space: nowrap;">选择图片…</a>
+                            <span id="text_fakescreen_path" style="font-size: 11px; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;"></span>
+                            <a href="#" id="link_clear_fakescreen" class="cfg-link text-danger" style="font-size: 11px; display: none;">清除</a>
                         </div>
+                        <div id="text_fakescreen_status" style="font-size: 11px; color: #b94a48; margin-left: 28px; min-height: 16px;"></div>
                     </div>
 
                     <div class="form-check" style="width: 140px;" title="是否允许教师通过极域关闭您电脑上的窗口，默认不允许。 ">
@@ -980,7 +993,7 @@
                     <img src="res:logo-text.png" style="width:230px; height:auto" />
                 </div>
                 <div style="text-align:center">
-                    V.1.7.6 Next
+                    <span id="about_version"></span> Next
                     &copy; 2024 zsyn666
                 </div>
                 <br />

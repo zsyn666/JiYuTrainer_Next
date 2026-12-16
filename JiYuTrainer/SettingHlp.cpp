@@ -28,6 +28,7 @@ std::wstring SettingHlpInternal::GetSettingStr(LPCWSTR key, LPCWSTR defaultValue
 	std::wstring tmp;
 	tmp.resize(bufferSize + 1);
 	GetPrivateProfileString(appKey, key, defaultValue, (wchar_t *)tmp.data(), bufferSize + 1, setttingFilePath);
+	tmp.resize(wcslen(tmp.c_str()));
 	return tmp;
 }
 

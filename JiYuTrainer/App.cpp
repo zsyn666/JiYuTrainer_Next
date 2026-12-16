@@ -19,6 +19,7 @@
 #include <ShellAPI.h>
 #include <dbghelp.h>
 #include <locale>
+#include <string.h>
 #include "../JiYuTrainerUI/MainWindow.h"
 #pragma comment(linker,"\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 #define CMD_HELP L"\
@@ -56,6 +57,29 @@ JTAppInternal::JTAppInternal(HINSTANCE hInstance)
 JTAppInternal::~JTAppInternal()
 {
 	ExitClear();
+}
+
+static bool ResFileMatches(HINSTANCE module, LPWSTR resId, LPCWSTR resType, LPCWSTR path)
+{
+	HRSRC hResource = FindResourceW(module, resId, resType);
+	if (!hResource) return false;
+	DWORD resSize = SizeofResource(module, hResource);
+	HGLOBAL hGlobal = LoadResource(module, hResource);
+	BYTE* resData = hGlobal ? (BYTE*)LockResource(hGlobal) : NULL;
+	if (!resData) return false;
+
+	HANDLE hFile = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (hFile == INVALID_HANDLE_VALUE) return false;
+	bool same = false;
+	if (GetFileSize(hFile, NULL) == resSize) {
+		BYTE* fileData = new BYTE[resSize];
+		DWORD read = 0;
+		if (ReadFile(hFile, fileData, resSize, &read, NULL) && read == resSize)
+			same = memcmp(fileData, resData, resSize) == 0;
+		delete[] fileData;
+	}
+	CloseHandle(hFile);
+	return same;
 }
 
 int JTAppInternal::CheckAndInstall()
@@ -109,6 +133,12 @@ int JTAppInternal::CheckAndInstall()
 	}
 
 	//安装HOOK dll
+	if (Path::Exists(fullHookerPath) && !ResFileMatches(hInstance, MAKEINTRESOURCE(IDR_DLL_HOOKS), L"BIN", fullHookerPath.c_str())) {
+		if (!DeleteFile(fullHookerPath.c_str())) {
+			appLogger->LogError2(L"无法替换旧 Hook 文件：%s (%d) %s", PRINT_LAST_ERROR_STR, fullHookerPath.c_str());
+			return -1;
+		}
+	}
 	if (!Path::Exists(fullHookerPath) && InstallResFile(hInstance, MAKEINTRESOURCE(IDR_DLL_HOOKS), L"BIN", fullHookerPath.c_str()) != EXTRACT_RES::ExtractSuccess)
 		return -1;
 	//安装Sciter dll

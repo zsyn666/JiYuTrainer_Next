@@ -10,6 +10,8 @@
 #include "mhook-lib/mhook.h"
 #include <list>
 #include <string>
+#include <vector>
+#include <mutex>
 #include <time.h>
 #include <stdio.h>
 #include <Shlwapi.h>
@@ -91,6 +93,157 @@ doNotShowVirusWindow = true, forceDisableWatchDog = false;
 ULONG_PTR g_gdiplusToken = 0;
 Gdiplus::Image *g_fakeScreenImage = NULL;
 WCHAR g_fakeScreenImagePath[MAX_PATH] = { 0 };
+bool fakeScreenEnabled = false;
+
+enum FakeScreenMode
+{
+	FakeScreenModeReal,
+	FakeScreenModeBlocked,
+	FakeScreenModeImage
+};
+
+static constexpr FakeScreenMode GetFakeScreenMode(bool allowMonitorValue, bool fakeScreenEnabledValue)
+{
+	if (!allowMonitorValue) return FakeScreenModeBlocked;
+	if (fakeScreenEnabledValue) return FakeScreenModeImage;
+	return FakeScreenModeReal;
+}
+
+static FakeScreenMode GetFakeScreenMode()
+{
+	return GetFakeScreenMode(allowMonitor, fakeScreenEnabled);
+}
+
+static_assert(GetFakeScreenMode(false, false) == FakeScreenModeBlocked, "monitoring denied must block capture");
+static_assert(GetFakeScreenMode(false, true) == FakeScreenModeBlocked, "image replacement must not grant monitoring");
+static_assert(GetFakeScreenMode(true, false) == FakeScreenModeReal, "allowed monitoring shows the desktop");
+static_assert(GetFakeScreenMode(true, true) == FakeScreenModeImage, "enabled replacement shows the image");
+
+static HDC g_fakeScreenDC = NULL;
+static HBITMAP g_fakeScreenBitmap = NULL;
+static HGDIOBJ g_fakeScreenOldBitmap = NULL;
+static DWORD* g_fakeScreenPixels = NULL;
+static int g_fakeScreenWidth = 0;
+static int g_fakeScreenHeight = 0;
+static std::recursive_mutex g_fakeScreenMutex;
+
+extern fnDeleteDC faDeleteDC;
+
+static void DestroyFakeScreenSurface()
+{
+	if (!g_fakeScreenDC) return;
+	if (g_fakeScreenOldBitmap) SelectObject(g_fakeScreenDC, g_fakeScreenOldBitmap);
+	if (g_fakeScreenBitmap) DeleteObject(g_fakeScreenBitmap);
+	if (faDeleteDC) faDeleteDC(g_fakeScreenDC); else DeleteDC(g_fakeScreenDC);
+	g_fakeScreenDC = NULL;
+	g_fakeScreenBitmap = NULL;
+	g_fakeScreenOldBitmap = NULL;
+	g_fakeScreenPixels = NULL;
+	g_fakeScreenWidth = 0;
+	g_fakeScreenHeight = 0;
+}
+
+static void PaintFakeScreenSurface()
+{
+	if (!g_fakeScreenDC || !g_fakeScreenPixels) return;
+
+	// The fallback is black, even when the selected image is missing or cannot be decoded.
+	size_t pixelCount = (size_t)g_fakeScreenWidth * (size_t)g_fakeScreenHeight;
+	for (size_t i = 0; i < pixelCount; ++i) g_fakeScreenPixels[i] = 0xFF000000;
+	if (GetFakeScreenMode() == FakeScreenModeImage && g_fakeScreenImage && g_gdiplusToken)
+	{
+		UINT imageWidth = g_fakeScreenImage->GetWidth();
+		UINT imageHeight = g_fakeScreenImage->GetHeight();
+		if (imageWidth && imageHeight)
+		{
+			double scaleX = (double)g_fakeScreenWidth / imageWidth;
+			double scaleY = (double)g_fakeScreenHeight / imageHeight;
+			double scale = scaleX < scaleY ? scaleX : scaleY;
+			int drawWidth = (int)(imageWidth * scale + 0.5);
+			int drawHeight = (int)(imageHeight * scale + 0.5);
+			int drawX = (g_fakeScreenWidth - drawWidth) / 2;
+			int drawY = (g_fakeScreenHeight - drawHeight) / 2;
+
+			Gdiplus::Graphics graphics(g_fakeScreenDC);
+			graphics.SetInterpolationMode(Gdiplus::InterpolationModeHighQualityBicubic);
+			graphics.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHighQuality);
+			graphics.DrawImage(g_fakeScreenImage, drawX, drawY, drawWidth, drawHeight);
+		}
+	}
+}
+
+static bool CreateFakeScreenSurface()
+{
+	if (screenWidth <= 0 || screenHeight <= 0) return false;
+
+	HDC dc = CreateCompatibleDC(NULL);
+	if (!dc) return false;
+
+	BITMAPINFO bmi = {};
+	bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+	bmi.bmiHeader.biWidth = screenWidth;
+	bmi.bmiHeader.biHeight = -screenHeight;
+	bmi.bmiHeader.biPlanes = 1;
+	bmi.bmiHeader.biBitCount = 32;
+	bmi.bmiHeader.biCompression = BI_RGB;
+
+	void* bits = NULL;
+	HBITMAP bitmap = CreateDIBSection(dc, &bmi, DIB_RGB_COLORS, &bits, NULL, 0);
+	if (!bitmap)
+	{
+		if (faDeleteDC) faDeleteDC(dc); else DeleteDC(dc);
+		return false;
+	}
+	HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
+	if (!oldBitmap || oldBitmap == HGDI_ERROR)
+	{
+		DeleteObject(bitmap);
+		if (faDeleteDC) faDeleteDC(dc); else DeleteDC(dc);
+		return false;
+	}
+
+	g_fakeScreenDC = dc;
+	g_fakeScreenBitmap = bitmap;
+	g_fakeScreenOldBitmap = oldBitmap;
+	g_fakeScreenPixels = (DWORD*)bits;
+	g_fakeScreenWidth = screenWidth;
+	g_fakeScreenHeight = screenHeight;
+	return true;
+}
+
+static void RebuildFakeScreenSurface()
+{
+	std::lock_guard<std::recursive_mutex> lock(g_fakeScreenMutex);
+
+	if (GetFakeScreenMode() == FakeScreenModeReal) return;
+	if (g_fakeScreenDC && (g_fakeScreenWidth != screenWidth || g_fakeScreenHeight != screenHeight))
+		DestroyFakeScreenSurface();
+	if (!g_fakeScreenDC && !CreateFakeScreenSurface()) return;
+
+	PaintFakeScreenSurface();
+}
+
+static HDC AcquireFakeScreenDC()
+{
+	std::lock_guard<std::recursive_mutex> lock(g_fakeScreenMutex);
+
+	if (GetFakeScreenMode() == FakeScreenModeReal) return NULL;
+	if (g_fakeScreenDC && (g_fakeScreenWidth != screenWidth || g_fakeScreenHeight != screenHeight))
+		DestroyFakeScreenSurface();
+	if (!g_fakeScreenDC)
+	{
+		if (!CreateFakeScreenSurface()) return NULL;
+		PaintFakeScreenSurface();
+	}
+	return g_fakeScreenDC;
+}
+
+static void DestroyFakeScreenSurfaces()
+{
+	std::lock_guard<std::recursive_mutex> lock(g_fakeScreenMutex);
+	DestroyFakeScreenSurface();
+}
+
 bool isLocked = false, gbCurrentIsTop = false, isGbFounded = false;
 std::list<std::wstring> runOPWhiteList;
 bool forceKill = false;
@@ -135,6 +288,7 @@ fnGetWindowDC faGetWindowDC = NULL;
 fnEncodeToJPEGBuffer faEncodeToJPEGBuffer = NULL;
 fnGetForegroundWindow faGetForegroundWindow = NULL;
 fnCreateDCW faCreateDCW = NULL;
+fnDeleteDC faDeleteDC = NULL;
 fnEnableMenuItem faEnableMenuItem = NULL;
 fnSetClassLongA faSetClassLongA = NULL;
 fnSetClassLongW faSetClassLongW = NULL;
@@ -160,7 +314,8 @@ hk21 = 0, hk22 = 0, hk23 = 0, hk24 = 0,
 hk25 = 0, hk26 = 0, hk27 = 0, hk28 = 0,
 hk29 = 0, hk30 = 0, hk31 = 0, hk32 = 0,
 hk33 = 0, hk34 = 0, hk35 = 0, hk36 = 0,
-hk37 = 0, hk38 = 0, hk39 = 0, hk40 = 0;
+hk37 = 0, hk38 = 0, hk39 = 0, hk40 = 0,
+hk42 = 0;
 
 void VUnloadAll() {
 
@@ -173,7 +328,8 @@ void VUnloadAll() {
 		runOPWhiteList.clear();
 		if (hMenuGb) DestroyMenu(hMenuGb);
 		VUnInstallHooks();
-		// Cleanup GDI+
+		// Cleanup fake screen surface before GDI+ shuts down
+		DestroyFakeScreenSurfaces();
 		if (g_fakeScreenImage) { delete g_fakeScreenImage; g_fakeScreenImage = NULL; }
 		if (g_gdiplusToken) { Gdiplus::GdiplusShutdown(g_gdiplusToken); g_gdiplusToken = 0; }
 		loaded = false;
@@ -297,6 +453,7 @@ void VParamInit() {
 	screenWidth = GetSystemMetrics(SM_CXSCREEN);
 	screenHeight = GetSystemMetrics(SM_CYSCREEN);
 	currentPid = GetCurrentProcessId();
+	if (g_gdiplusToken) RebuildFakeScreenSurface();
 
 	//创建广播的右键菜单
 
@@ -353,20 +510,28 @@ void VInitSettings()
 	if (StrEqual(w, L"TRUE") || StrEqual(w, L"true") || StrEqual(w, L"1")) allowControl = true;
 	else allowControl = false;
 
-	// Load fake screen image path
+	GetPrivateProfileString(L"JTSettings", L"FakeScreenEnabled", L"FALSE", w, 32, mainIniPath);
+	if (StrEqual(w, L"TRUE") || StrEqual(w, L"true") || StrEqual(w, L"1")) fakeScreenEnabled = true;
+	else fakeScreenEnabled = false;
+
+	// Reload the image on every settings update so file changes take effect on the next capture.
+	std::lock_guard<std::recursive_mutex> fakeScreenLock(g_fakeScreenMutex);
+	if (g_fakeScreenImage) { delete g_fakeScreenImage; g_fakeScreenImage = NULL; }
 	GetPrivateProfileString(L"JTSettings", L"FakeScreenImage", L"", g_fakeScreenImagePath, MAX_PATH, mainIniPath);
 	if (!StringHlp::StrEmeptyW(g_fakeScreenImagePath) && PathFileExists(g_fakeScreenImagePath)) {
-		if (g_fakeScreenImage) { delete g_fakeScreenImage; g_fakeScreenImage = NULL; }
-		g_fakeScreenImage = Gdiplus::Image::FromFile(g_fakeScreenImagePath);
-		if (g_fakeScreenImage->GetLastStatus() != Gdiplus::Ok) {
-			delete g_fakeScreenImage;
-			g_fakeScreenImage = NULL;
+		Gdiplus::Image *image = Gdiplus::Image::FromFile(g_fakeScreenImagePath);
+		if (image && image->GetLastStatus() == Gdiplus::Ok && image->GetWidth() && image->GetHeight())
+			g_fakeScreenImage = image;
+		else {
+			if (image) delete image;
+			VOutPutStatus(L"Fake screen image could not be loaded: %s", g_fakeScreenImagePath);
 		}
-		// Force repaint of fake desktop window to show the image
-		if (fakeDesktopWindow) {
-			InvalidateRect(fakeDesktopWindow, NULL, TRUE);
-			UpdateWindow(fakeDesktopWindow);
-		}
+	}
+
+	RebuildFakeScreenSurface();
+	if (fakeDesktopWindow) {
+		InvalidateRect(fakeDesktopWindow, NULL, TRUE);
+		UpdateWindow(fakeDesktopWindow);
 	}
 }
 void VLaterInit()
@@ -1044,7 +1209,7 @@ void VInstallHooks(VirusMode mode) {
 	faCallNextHookEx = (fnCallNextHookEx)GetProcAddress(hUser32, "CallNextHookEx");
 	faUnhookWindowsHookEx = (fnUnhookWindowsHookEx)GetProcAddress(hUser32, "UnhookWindowsHookEx");
 	faGetDesktopWindow = (fnGetDesktopWindow)GetProcAddress(hUser32, "GetDesktopWindow");
-	faGetWindowDC = (fnGetWindowDC)GetProcAddress(hUser32, "GetDesktopWindow");
+	faGetWindowDC = (fnGetWindowDC)GetProcAddress(hUser32, "GetWindowDC");
 	faGetForegroundWindow = (fnGetForegroundWindow)GetProcAddress(hUser32, "GetForegroundWindow");
 	faEnableMenuItem = (fnEnableMenuItem)GetProcAddress(hUser32, "EnableMenuItem");
 	faSetClassLongA = (fnSetClassLongA)GetProcAddress(hUser32, "SetClassLongA");
@@ -1066,6 +1231,7 @@ void VInstallHooks(VirusMode mode) {
 	//faShellExecuteExW = (fnShellExecuteExW)GetProcAddress(hShell32, "ShellExecuteExW");
 
 	faCreateDCW = (fnCreateDCW)GetProcAddress(hGdi32, "CreateDCW");
+	faDeleteDC = (fnDeleteDC)GetProcAddress(hGdi32, "DeleteDC");
 
 	if (hDwmApi) faDwmEnableComposition = (fnDwmEnableComposition)GetProcAddress(hDwmApi, "DwmEnableComposition");
 	if (hLibJPEG20) faEncodeToJPEGBuffer = (fnEncodeToJPEGBuffer)GetProcAddress(hLibJPEG20, "EncodeToJPEGBuffer");
@@ -1124,6 +1290,7 @@ void VInstallHooks(VirusMode mode) {
 
 		hk33 = Mhook_SetHook((PVOID*)&faCreateDCW, hkCreateDCW);
 		hk34 = Mhook_SetHook((PVOID*)&faEnableMenuItem, hkEnableMenuItem);
+		if (faDeleteDC) hk42 = Mhook_SetHook((PVOID*)&faDeleteDC, hkDeleteDC);
 
 		hk35 = Mhook_SetHook((PVOID*)&faSetClassLongA, hkSetClassLongA);
 		hk36 = Mhook_SetHook((PVOID*)&faSetClassLongW, hkSetClassLongW);
@@ -1182,6 +1349,7 @@ void VUnInstallHooks() {
 
 	if (hk33) Mhook_Unhook((PVOID*)&faCreateDCW);
 	if (hk34) Mhook_Unhook((PVOID*)&faEnableMenuItem);
+	if (hk42) Mhook_Unhook((PVOID*)&faDeleteDC);
 	if (hk35) Mhook_Unhook((PVOID*)&faSetClassLongA);
 	if (hk36) Mhook_Unhook((PVOID*)&faSetClassLongW);
 	if (hk37) Mhook_Unhook((PVOID*)&faPostMessageW);
@@ -1690,13 +1858,13 @@ HRESULT WINAPI hkFilterConnectCommunicationPort(LPCWSTR lpPortName, DWORD dwOpti
 }
 HWND WINAPI hkGetDesktopWindow(VOID)
 {
-	if (loaded)
-		return allowMonitor ? desktopWindow : fakeDesktopWindow;
+	if (loaded && GetFakeScreenMode() != FakeScreenModeReal)
+		return fakeDesktopWindow;
 	return desktopWindow;
 }
 HDC WINAPI hkGetWindowDC(HWND hWnd) {
-	if (loaded && hWnd == desktopWindow && !allowMonitor)
-		return faGetWindowDC(fakeDesktopWindow);
+	if (loaded && GetFakeScreenMode() != FakeScreenModeReal && (hWnd == desktopWindow || hWnd == fakeDesktopWindow))
+		return AcquireFakeScreenDC();
 	return faGetWindowDC(hWnd);
 }
 BOOL __cdecl hkEncodeToJPEGBuffer(int a1, int a2, int a3, int a4, int a5, DWORD * a6, int a7, int a8, int a9)
@@ -1712,12 +1880,27 @@ HDC WINAPI hkCreateDCW(LPCWSTR pwszDriver, LPCWSTR pwszDevice, LPCWSTR pszPort, 
 {
 	if (isGbFounded)
 		return faCreateDCW(pwszDriver, pwszDevice, pszPort, pdm);
-	if (!allowMonitor)
+
+	if (loaded && ((pwszDriver && StrEqual(pwszDriver, L"DISPLAY")) || (pwszDevice && StrEqual(pwszDevice, L"DISPLAY"))))
 	{
-		if (StrEqual(pwszDriver, L"DISPLAY"))
+		FakeScreenMode mode = GetFakeScreenMode();
+		if (mode == FakeScreenModeBlocked)
+		{
+			SetLastError(ERROR_ACCESS_DENIED);
 			return NULL;
+		}
+		if (mode == FakeScreenModeImage)
+			return AcquireFakeScreenDC();
 	}
 	return faCreateDCW(pwszDriver, pwszDevice, pszPort, pdm);
+}
+BOOL WINAPI hkDeleteDC(HDC hDC)
+{
+	if (loaded) {
+		std::lock_guard<std::recursive_mutex> lock(g_fakeScreenMutex);
+		if (hDC == g_fakeScreenDC) return TRUE;
+	}
+	return faDeleteDC(hDC);
 }
 BOOL WINAPI hkEnableMenuItem(HMENU hMenu, UINT uIDEnableItem, UINT uEnable)
 {
@@ -1763,15 +1946,13 @@ INT_PTR CALLBACK FakeDesktopWndProc(HWND hDlg, UINT message, WPARAM wParam, LPAR
 	case WM_PAINT: {
 		PAINTSTRUCT ps;
 		HDC hdc = BeginPaint(hDlg, &ps);
-		if (g_fakeScreenImage && hdc) {
+		HDC fakeDC = AcquireFakeScreenDC();
+		if (fakeDC && hdc) {
 			RECT rc;
 			GetClientRect(hDlg, &rc);
-			Gdiplus::Graphics graphics(hdc);
-			graphics.SetInterpolationMode(Gdiplus::InterpolationModeHighQualityBicubic);
-			graphics.DrawImage(g_fakeScreenImage, 0, 0, rc.right, rc.bottom);
+			BitBlt(hdc, 0, 0, rc.right, rc.bottom, fakeDC, 0, 0, SRCCOPY);
 		}
-		else {
-			// Fill with black if no image
+		else if (hdc) {
 			RECT rc;
 			GetClientRect(hDlg, &rc);
 			HBRUSH hBrush = CreateSolidBrush(RGB(0, 0, 0));

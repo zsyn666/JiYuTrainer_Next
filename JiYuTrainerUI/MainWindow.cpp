@@ -14,6 +14,8 @@
 #include "../JiYuTrainer/MD5Utils.h"
 #include "../JiYuTrainer/PathHelper.h"
 #include "../JiYuTrainerUpdater/JiYuTrainerUpdater.h"
+#include <gdiplus.h>
+#pragma comment(lib, "gdiplus.lib")
 
 using namespace std;
 
@@ -128,6 +130,10 @@ sciter::value MainWindow::docunmentComplete()
 	sciter::dom::element root = get_root();
 
 	body = root.find_first("body");
+	sciter::dom::element tooltip_version = root.get_element_by_id(L"tooltip_version");
+	sciter::dom::element about_version = root.get_element_by_id(L"about_version");
+	tooltip_version.set_text(L"V" CURRENT_VERSION);
+	about_version.set_text(L"V" CURRENT_VERSION);
 
 	status_jiyu_pid = root.get_element_by_id(L"status_jiyu_pid");
 	status_jiyu_path = root.get_element_by_id(L"status_jiyu_path");
@@ -159,9 +165,11 @@ sciter::value MainWindow::docunmentComplete()
 	link_read_jiyu_password2 = root.get_element_by_id(L"link_read_jiyu_password2");
 	link_unload_netfilter = root.get_element_by_id(L"link_unload_netfilter");
 
+	check_fake_screen = root.get_element_by_id(L"check_fake_screen");
 	link_choose_fakescreen = root.get_element_by_id(L"link_choose_fakescreen");
 	link_clear_fakescreen = root.get_element_by_id(L"link_clear_fakescreen");
 	text_fakescreen_path = root.get_element_by_id(L"text_fakescreen_path");
+	text_fakescreen_status = root.get_element_by_id(L"text_fakescreen_status");
 
 	cmds_message = root.get_element_by_id(L"cmds_message");
 	common_message = root.get_element_by_id(L"common_message");
@@ -560,8 +568,16 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 				ShowFastTip(L"<h4>已启动极域电子教室</h4>");
 		}
 		else if (ele.get_attribute("id") == L"link_save_setting") {
-			SaveSettings();
-			ShowFastTip(L"<h4>设置保存成功！</h4>");
+			setFakeScreenEnabled = check_fake_screen.get_value().get(false);
+			if (setFakeScreenEnabled && !FakeScreenImageUsable()) {
+				UpdateFakeScreenUi();
+				ShowFastTip(L"<h4>请先选择可用的图片</h4>");
+			}
+			else if (SaveSettings()) {
+				UpdateFakeScreenUi();
+				ShowFastTip(L"<h4>设置保存成功！</h4>");
+			}
+			else ShowFastTip(L"<h4>设置保存失败</h4>");
 		}
 		else if (ele.get_attribute("id") == L"link_setto_default") {
 			ResetSettings();
@@ -624,17 +640,17 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 		}
 		else if (ele.get_attribute("id") == L"link_choose_fakescreen") {
 			TCHAR strFilename[MAX_PATH] = { 0 };
-			if (SysHlp::ChooseFileSingal(_hWnd, NULL, L"请选择用于替换屏幕截图的图片", L"图片文件(*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0所有文件(*.*)\0*.*\0\0\0",
+			if (SysHlp::ChooseFileSingal(_hWnd, NULL, L"请选择用于替换屏幕截图的图片", L"图片文件(*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0\0",
 				strFilename, NULL, strFilename, MAX_PATH)) {
 				setFakeScreenImage = strFilename;
-				text_fakescreen_path.set_text(strFilename);
-				link_clear_fakescreen.set_attribute("style", L"");
+				setFakeScreenEnabled = true;
+				UpdateFakeScreenUi();
 			}
 		}
 		else if (ele.get_attribute("id") == L"link_clear_fakescreen") {
 			setFakeScreenImage = L"";
-			text_fakescreen_path.set_text(L"");
-			link_clear_fakescreen.set_attribute("style", L"display: none;");
+			setFakeScreenEnabled = false;
+			UpdateFakeScreenUi();
 		}
 	}
 	else if (type == BUTTON_CLICK)
@@ -817,6 +833,7 @@ void MainWindow::LoadSettings()
 	setProhibitCloseWindow = settings->GetSettingBool(L"ProhibitCloseWindow", true);
 	setBandAllRunOp = settings->GetSettingBool(L"BandAllRunOp", false);
 	setDoNotShowTrayIcon = settings->GetSettingBool(L"DoNotShowTrayIcon", false);
+	setFakeScreenEnabled = settings->GetSettingBool(L"FakeScreenEnabled", false);
 	setFakeScreenImage = settings->GetSettingStr(L"FakeScreenImage", L"", 512);
 	
 	setCkInterval = settings->GetSettingInt(L"CKInterval", 3100);
@@ -837,12 +854,40 @@ void MainWindow::LoadSettingsToUi()
 	check_allow_monitor.set_value(sciter::value(setAllowMonitor));
 	check_allow_top.set_value(sciter::value(setAllowGbTop));
 
-	if (!setFakeScreenImage.empty()) {
-		text_fakescreen_path.set_text(setFakeScreenImage.c_str());
-		link_clear_fakescreen.set_attribute("style", L"");
-	}
+	UpdateFakeScreenUi();
 }
-void MainWindow::SaveSettings()
+
+bool MainWindow::FakeScreenImageUsable() const
+{
+	if (setFakeScreenImage.empty()) return false;
+	DWORD attr = GetFileAttributesW(setFakeScreenImage.c_str());
+	if (attr == INVALID_FILE_ATTRIBUTES || (attr & FILE_ATTRIBUTE_DIRECTORY)) return false;
+
+	Gdiplus::GdiplusStartupInput input;
+	ULONG_PTR token = 0;
+	if (Gdiplus::GdiplusStartup(&token, &input, NULL) != Gdiplus::Ok) return false;
+	Gdiplus::Image* image = Gdiplus::Image::FromFile(setFakeScreenImage.c_str());
+	bool usable = image && image->GetLastStatus() == Gdiplus::Ok && image->GetWidth() && image->GetHeight();
+	if (image) delete image;
+	Gdiplus::GdiplusShutdown(token);
+	return usable;
+}
+
+void MainWindow::UpdateFakeScreenUi()
+{
+	check_fake_screen.set_value(sciter::value(setFakeScreenEnabled));
+	text_fakescreen_path.set_text(setFakeScreenImage.c_str());
+	link_clear_fakescreen.set_attribute("style", setFakeScreenImage.empty() ? L"display: none;" : L"");
+
+	if (setFakeScreenEnabled && !FakeScreenImageUsable())
+		text_fakescreen_status.set_text(L"图片不存在或不可读取，请重新选择");
+	else if (setFakeScreenEnabled)
+		text_fakescreen_status.set_text(L"保存后生效：教师将看到这张图片");
+	else
+		text_fakescreen_status.set_text(L"");
+}
+
+bool MainWindow::SaveSettings()
 {
 	setBandAllRunOp = check_band_op.get_value().get(false);
 	setProhibitCloseWindow = check_probit_close_window.get_value().get(true);
@@ -854,6 +899,7 @@ void MainWindow::SaveSettings()
 	setAllowControl = check_allow_control.get_value().get(false);
 	setAllowMonitor = check_allow_monitor.get_value().get(false);
 	setAllowGbTop = check_allow_top.get_value().get(false);
+	setFakeScreenEnabled = check_fake_screen.get_value().get(false);
 
 	SettingHlp *settings = currentApp->GetSettings();
 	settings->SetSettingBool(L"TopMost", setTopMost);
@@ -864,9 +910,11 @@ void MainWindow::SaveSettings()
 	settings->SetSettingBool(L"AllowControl", setAllowControl);
 	settings->SetSettingBool(L"AllowMonitor", setAllowMonitor);
 	settings->SetSettingBool(L"AllowGbTop", setAllowGbTop);
-	settings->SetSettingStr(L"FakeScreenImage", setFakeScreenImage);
+	bool pathSaved = settings->SetSettingStr(L"FakeScreenImage", setFakeScreenImage);
+	bool enabledSaved = settings->SetSettingBool(L"FakeScreenEnabled", setFakeScreenEnabled);
 
-	currentWorker->InitSettings();
+	if (pathSaved && enabledSaved) currentWorker->InitSettings();
+	return pathSaved && enabledSaved;
 }
 void MainWindow::SaveSettingsOnQuit() 
 {
@@ -886,6 +934,7 @@ void MainWindow::ResetSettings()
 	setProhibitKillProcess = true;
 	setProhibitCloseWindow = true;
 	setBandAllRunOp = false;
+	setFakeScreenEnabled = false;
 	setFakeScreenImage = L"";
 
 	LoadSettingsToUi();

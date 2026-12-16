@@ -88,6 +88,7 @@ private:
 	bool setBandAllRunOp = false;
 	bool setDoNotShowTrayIcon = false;
 	bool setAutoUpdate = true;
+	bool setFakeScreenEnabled = false;
 	std::wstring setFakeScreenImage;
 
 	int setCkInterval = 3100;
@@ -135,9 +136,11 @@ private:
 	sciter::dom::element check_auto_update;
 	sciter::dom::element check_allow_top;
 
+	sciter::dom::element check_fake_screen;
 	sciter::dom::element link_choose_fakescreen;
 	sciter::dom::element link_clear_fakescreen;
 	sciter::dom::element text_fakescreen_path;
+	sciter::dom::element text_fakescreen_status;
 
 	sciter::dom::element cmds_message;
 	sciter::dom::element common_message;
@@ -183,9 +186,11 @@ private:
 
 	void LoadSettings();
 	void LoadSettingsToUi();
-	void SaveSettings();
+	bool SaveSettings();
 	void SaveSettingsOnQuit();
 	void ResetSettings();
+	void UpdateFakeScreenUi();
+	bool FakeScreenImageUsable() const;
 
 	static VOID WINAPI UpdateThread(LPVOID lpFiberParameter);
 	static void LogCallBack(const wchar_t*str, LogLevel level, LPARAM lParam);

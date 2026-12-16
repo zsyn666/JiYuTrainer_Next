@@ -13,6 +13,7 @@
 #include <windows.h>
 #include <objbase.h>
 #include <gdiplus.h>
+#pragma comment(lib, "gdiplus.lib")
 
 #ifdef __GNUC__
 #define GWL_WNDPROC GWLP_WNDPROC
