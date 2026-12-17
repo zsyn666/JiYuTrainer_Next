@@ -25,118 +25,49 @@
         .window-shadow {
             position: relative;
         }
+        /* Narrow sleeve, fixed 430 x 520 host. */
         .window-box {
-            display: block;
             position: relative;
             margin: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 13px rgba(0,0,0,.5);
-            background-color: #fff;
             height: 480px;
+            background: #f6edcf;
+            color: #161510;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+            box-shadow: 0 0 0 2px #161510;
         }
-
-        /* Window title*/
         .window-title-area {
             position: relative;
-            height: 36px;
+            height: 44px;
+            margin: 0 16px;
+            border-bottom: 2px solid #161510;
         }
         .window-title-area h5 {
-            display: inline-block;
+            margin: 0;
+            font: 900 20px/44px Arial, sans-serif;
+            letter-spacing: -1px;
+        }
+        .title-close, .title-min, #btn_about {
             position: absolute;
-            top: 3px;
-            left: 50px;
-            width: 300px;
-            color: #fff;
+            top: 4px;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            text-align: center;
+            text-decoration: none;
+            font: bold 24px/36px Arial, sans-serif;
+            color: #161510;
         }
-        .window-title-area img {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            position: absolute;
-            top: 20px;
-            left: 20px;
-        }
-
-        /* Window close*/
-        .title-close {
-            display: inline-block;
-            width: 32px;
-            height: 32px;
-            position: absolute;
-            top: 12px;
-            right: 15px;
-            background: url(res:btn-close.png) no-repeat 0px 0;
-            border-radius: 50%;
-        }
-        .title-close.black {
-            background-position: -96px 0;
-        }
-        .title-close:hover {
-             background-position: -32px 0;
-        }
-        .title-min {
-            display: inline-block;
-            width: 32px;
-            height: 32px;
-            position: absolute;
-            top: 12px;
-            right: 50px;
-            background: url(res:btn-min.png) no-repeat 0px 0;
-            border-radius: 50%;
-        }
-        .title-min:hover {
-             background-position: -32px 0;
-        }
-
-        .window-area {
-            display: block;
-            position: relative;
-            width: 100%;
-            height: 390px;
-            border-radius: 10px;
-            border-bottom-left-radius: 0;
-            border-bottom-right-radius: 0;
-        }
-        .state-ok .window-area {
-            background: linear-gradient(to bottom, rgb(46,164,240) 0%,rgb(46,140,240) 100%);
-        }
-        .state-work .window-area {
-            background: linear-gradient(to bottom, rgb(0, 204, 5) 0%,rgb(40, 140, 0) 100%);
-        }
-        .state-notwork .window-area {
-            background: linear-gradient(to bottom, rgb(108, 117, 125) 0%,rgb(77, 88, 99) 100%);
-        }
-        .state-warn .window-area {
-            background: linear-gradient(to bottom, rgba(255, 153, 0, 0.77) 0%,rgb(228, 126, 0) 100%);
-        }
-
-
+        .title-min { right: 36px; }
+        #btn_about { right: 72px; font-size: 18px; }
+        .title-close.black { right: 8px; }
         .window-footer-area {
             position: absolute;
-            width: 374px;
-            height: 180px;
-            bottom: 55px;
-            left: 0;
-            right: 0;
-            background-repeat: no-repeat;
-            background-size: 374px 180px;
-            background-image: url(res:footer-mask.png);
+            bottom: 0;
+            left: 16px;
+            right: 16px;
+            height: 88px;
+            border-top: 2px solid #161510;
         }
-        /*
-        .state-ok .window-footer-area {
-            background-image: url(res:footer-xok.png);
-        }
-        .state-warn .window-footer-area {
-            background-image: url(res:footer-xwarn.png);
-        }
-        .state-notwork .window-footer-area {
-            background-image: url(res:footer-xnotwork.png);
-        }
-        .state-work .window-footer-area {
-            background-image: url(res:footer-xwork.png);
-        }
-        */
-
 
         /* Window extend area */
         .window-extend-area {
@@ -230,59 +161,37 @@
         }
 
         /* Window base content */
-        .main-state {
+        .main-state { margin: 0 16px; }
+        .jacket {
+            height: 231px;
+            margin: 12px 0;
+            background: url(res:bg-main-state.png) no-repeat center center;
+        }
+        .inner {
+            position: relative;
+            padding: 8px 0 0 56px;
+            border-top: 2px solid #161510;
+            height: 76px;
+            overflow-y: auto;
+        }
+        #status_icon {
+            position: absolute;
+            top: 12px;
+            left: 0;
+            width: 44px;
+            height: 44px;
             text-align: center;
+            font: bold 20px/44px "Courier New", monospace;
+            color: #f6edcf;
+            background: #161510;
         }
-        .main-state .inner {
-            display: inline-block;
-            width: 190px;
-            height: 190px;
-            margin-top: 15px;
-            margin-left: 5px;
-            background-image: url(res:bg-main-state.png);
-        }
-        .main-state .inner img {
-            display: inline-block;
-            width: 94px;
-            height: 94px;
-            background: url(res:states.png) no-repeat 0px 0;
-            margin-top: 48px;
-        }
-        .main-state .inner img.state-ctl-no-lock {
-            background-position: -0px 0;
-        }        
-        .main-state .inner img.state-ctl-unlock {
-            background-position: -94px 0;
-        }
-        .main-state .inner img.state-failed {
-            background-position: -188px 0;
-        }
-        .main-state .inner img.state-manual-stop {
-            background-position: -282px 0;
-        }
-        .main-state .inner img.state-not-found {
-            background-position: -376px 0;
-        }
-        .main-state .inner img.state-unknow-problem {
-            background-position: -470px 0;
-        }
-        .main-state .inner img.state-not-run {
-            background-position: -564px 0;
-        }
-
-        .main-state .status-text {
-            display: inline-block;
-            margin-top: 10px;
-            color: #fff;
-            font-size: 16px;
-            font-weight: bold;
-        }
-        .main-state .status-text2 {
-            display: inline-block;
-            margin-top: 3px;
-            color: #fff;
-            font-size: 14px;
-        }
+        #status_icon span { display: none; }
+        #status_icon.state-ctl-no-lock .ok, #status_icon.state-ctl-unlock .unlock,
+        #status_icon.state-failed .warn, #status_icon.state-unknow-problem .problem,
+        #status_icon.state-manual-stop .stop, #status_icon.state-not-run .idle,
+        #status_icon.state-init .init, #status_icon.state-not-found .unknown { display: inline; }
+        .status-text { display: block; font-size: 20px; font-weight: 900; line-height: 1.25; }
+        .status-text2 { display: block; font-size: 16px; line-height: 1.5; word-wrap: break-word; }
 
         .btn-footers {
             display: inline-block;
@@ -292,21 +201,17 @@
             background-image: url(res:btn-footers.png);
             margin-left: 20px;
         }
-        .btn-footers-area{
-            display: block;
-            position: absolute;
-            text-align: center;
-            bottom: -20px;
-            left: 0;
-            right: 0;
-        }
+        .btn-footers-area { text-align: center; padding-top: 8px; }
         .btn-footers-area .version {
-            display: inline-block;
-            position: absolute;
-            text-align: center;
-            bottom: -28px;
-            left: 26px;
+            display: block;
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px solid #161510;
+            text-align: left;
+            font: bold 12px/18px "Courier New", monospace;
+            letter-spacing: .04em;
         }
+
         .btn-footers.btn-kill {
             background-position: -80px 0;
         }
@@ -331,12 +236,6 @@
          }
         .btn-footers.btn-debug:hover {
             background-position: -200px 0;
-         }
-        .btn-footers.btn-about {
-            background-position: -320px 0;
-         }
-        .btn-footers.btn-about:hover {
-            background-position: -360px 0;
          }
         .btn-footers.btn-power {
             background-position: -400px 0;
@@ -401,11 +300,11 @@
         /*Tab*/
         .window-tab-con {
             text-align: center;
-            height: 40px;
+            height: 48px;
             position: absolute;
             left: 0;
             right: 0;
-            bottom: -23px;
+            bottom: -24px;
         }
         .window-tab {
             display: inline-block;
@@ -426,7 +325,7 @@
         #page_setting {
             position: absolute;
             top: 3px;
-            bottom: 25px;
+            bottom: 32px;
             left: 10px;
             right: 10px;
             overflow-y: auto;
@@ -465,11 +364,6 @@
         .btn-common:hover{
             background-color: #3ca0d0;
             color: #fff;
-        }
-        .btn-about {
-            position: absolute;
-            bottom: 36px;
-            left: 5px;
         }
         .btn-quit {
             border-top-right-radius: 0px;
@@ -631,7 +525,7 @@
         /*Status area*/
         #status_area {
             width: 100%;
-            height: 180px;
+            height: 152px;
             overflow: scroll;
             font-size: 12px;
             font-family: SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
@@ -844,6 +738,65 @@
                 background: transparent;
             }
         }
+        /* Two-ink insert and controls */
+        .window-extend-area, .alert, .window-tab, .btn-tab, .btn-common,
+        .tooltip, .btn-close-extend-area, .op-item:hover, .window-extend-area-mask {
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        .window-extend-area, #update_message, #isnew_message, .window-tab, .alert {
+            background: #f6edcf;
+            border: 2px solid #161510;
+        }
+        .window-extend-area { font-size: 14px; }
+        .window-extend-area-mask { background-color: #161510; }
+        .window-extend-area a, .window-extend-area span, .window-extend-area p,
+        .window-extend-area label, .new-ver, .alert { color: #161510 !important; }
+        .btn-tab {
+            padding: 0 20px;
+            font: bold 14px/44px "Courier New", "Microsoft YaHei", monospace;
+            height: 44px;
+        }
+        .btn-tab.active, .btn-tab:hover, a:hover, .btn-footers.topmost {
+            text-decoration: underline;
+            background-color: #ff5026;
+        }
+        .btn-common, .btn-close-extend-area, .tooltip, .tooltip span {
+            background-color: #161510;
+            color: #f6edcf !important;
+            border-color: #161510;
+        }
+        .window-extend-area .btn-common { color: #f6edcf !important; }
+        .btn-common:hover, .btn-close-extend-area:hover { background-color: #161510; }
+        .btn-footers, .op-item img, .form-check input, .cfg-link::after { filter: grayscale(1); }
+        .form-check {
+            display: block;
+            width: auto !important;
+            padding: 4px 0;
+            border-top: 1px solid #161510;
+        }
+        .form-check label { height: auto; }
+        .window-page h4 { margin: 4px 0 12px; font-size: 20px; }
+        #input_cmd {
+            background: #f6edcf;
+            color: #161510;
+            border: 0;
+            border-bottom: 2px solid #161510;
+            height: 44px;
+            font: bold 14px "Courier New", monospace;
+        }
+
+        #page_about img { border-radius: 0 !important; box-shadow: none !important; filter: grayscale(1); }
+        .btn-footers:hover, .btn-footers.topmost { filter: brightness(0); background-color: transparent; box-shadow: 0 2px 0 #161510; }
+        .window-extend-area a:hover { text-decoration: underline; }
+        .window-extend-area .op-item:hover { background-color: #f6edcf; border-bottom: 1px solid #161510; }
+        .window-extend-area .text-danger { font-weight: bold; }
+        .form-check input { vertical-align: middle; margin: 0; accent-color: #161510; }
+        .form-check input:disabled { opacity: .55; }
+        a:focus, input:focus { outline: 2px solid #161510; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) {
+            body, body.minize, .window-extend-area, .window-extend-area-mask, .tooltip { transition: none; }
+        }
     </style>
 </head>
 <body class="window-shadow">
@@ -854,18 +807,19 @@
         <div class="window-area">
             <!--标题栏-->
             <div class="window-title-area" id="title-area">
-                <img src="res:icon-main-small.png" id="title-icon" />
-                <h5 id="title">JiYuTrainer_Next</h5>
-                <a class="title-min" id="btn_min" href="#" title="最小化"></a>
-                <a class="title-close" id="btn_close" href="#" title="关闭"></a>
+                <h5 id="title"><span id="title-icon">JiYu</span>Trainer_Next</h5>
+                <a id="btn_about" href="#" title="帮助">?</a>
+                <a class="title-min" id="btn_min" href="#" title="最小化">&#8722;</a>
+                <a class="title-close" id="btn_close" href="#" title="关闭">&#215;</a>
             </div>
             <!--主状态图标-->
             <div class="main-state">
-                <div class="inner">
-                    <img class="state-not-found" id="status_icon" />
+                <div class="jacket" aria-hidden="true"></div>
+                <div class="inner" role="status" aria-live="polite">
+                    <span class="state-init" id="status_icon" aria-hidden="true"><span class="init">...</span><span class="unknown">?</span><span class="unlock">&#10003;</span><span class="problem">!?</span><span class="idle">&#8212;</span><span class="ok">OK</span><span class="warn">!</span><span class="stop">||</span></span>
+                    <span class="status-text" id="status_text_main">正在初始化</span>
+                    <span class="status-text2" id="status_text_more">...</span>
                 </div>
-                <br /><span class="status-text" id="status_text_main">正在初始化</span>
-                <br /><span class="status-text2" id="status_text_more">...</span>
             </div>
         </div>
         <!--工具提示弹出层-->
@@ -873,7 +827,7 @@
             <div class="tooltip" id="tooltip_fast" style="top: 100px; left: 30px; right: 30px"></div>
         </div>
         <div class="window-tooltips-bottom">
-            <div class="tooltip tooltip-vesion" style="bottom: 90px; left: 75px; width: 180px">当前版本 ：<span id="tooltip_version"></span><br /><small>点击查看帮助</small></div>
+            <div class="tooltip tooltip-vesion" style="bottom: 384px; right: 16px; width: 180px">当前版本 ：<span id="tooltip_version"></span><br /><small>点击查看帮助</small></div>
             <div class="tooltip tooltip-jiyu-pid" style="bottom: 86px; left: 30px; width: 300px;padding-top:8px;padding-bottom:8px">StudentMain.exe PID : <span id="status_jiyu_pid">未知</span><br /><small>点击杀死极域电子教室</small></div>
             <div class="tooltip tooltip-jiyu-restart" style="bottom: 86px; left: 30px; width: 300px;padding-top:8px;padding-bottom:8px"><h4 class="m-0">极域位置</h4><span id="status_jiyu_path" style="color: #cecece">未找到极域电子教室</span></div>
             <div class="tooltip tooltip-topmost" id="tooltip_top" style="bottom: 83px; left: 83px; width: 70px">本窗口置顶</div>
@@ -883,8 +837,6 @@
         </div>
         <!--底栏-->
         <div class="window-footer-area">
-            <!--关于按钮-->
-            <a class="btn-footers btn-about" id="btn_about" href="#"></a>
             <!--底栏区域-->
             <div class="btn-footers-area">
                 <a class="btn-footers protect-stat no-danger" id="btn_protect_stat"></a>
@@ -893,7 +845,7 @@
                 <a class="btn-footers btn-restart" id="btn_restart" href="#"></a>
                 <a class="btn-footers btn-debug" id="btn_debug" href="#"></a>
                 <a class="btn-footers btn-power" id="btn_power" href="#"></a>
-                <span class="version" id="footer_version" style="font-size:13px; color:#c8c8c8; opacity:.55; letter-spacing:1px; white-space:nowrap;"></span>
+                <span class="version" id="footer_version"></span>
             </div>
         </div>
         <!--扩展区域-->
@@ -901,11 +853,11 @@
             <!--Tab 按钮-->
             <div class="window-tab-con">
                 <div class="window-tab">
-                    <a class="btn-tab active" href="#" id="btn_tab_setting" style="width: 30px">设置</a><a class="btn-tab" href="#" id="btn_tab_debug" style="width: 30px;">调试</a><a class="btn-tab" href="#" id="btn_tab_about" style="width: 30px;">关于</a>
+                    <a class="btn-tab active" aria-pressed="true" href="#" id="btn_tab_setting" style="width: 30px">设置</a><a class="btn-tab" aria-pressed="false" href="#" id="btn_tab_debug" style="width: 30px;">调试</a><a class="btn-tab" aria-pressed="false" href="#" id="btn_tab_about" style="width: 30px;">关于</a>
                 </div>
             </div>
             <!--Tab 关闭-->
-            <a href="#" id="link_close_extend_area" class="btn-close-extend-area"><i>&nbsp;</i></a>
+            <a href="#" id="link_close_extend_area" class="btn-close-extend-area" aria-label="关闭"><i>&nbsp;</i></a>
             <!--Tab 区域-->
             <div class="window-page active" id="page_setting">
                 <h4 class="mb-0">程序配置</h4>
@@ -980,7 +932,7 @@
                 <div id="status_area">
                 </div>
                 <div style="margin-top:5px;">
-                    <input id="input_cmd" style="width:200px;" />&nbsp;
+                    <input id="input_cmd" aria-label="调试命令" style="width:200px;" />&nbsp;
                     <a href="#" class="btn-common" id="link_runcmd">执行</a>
                     <a href="#" class="btn-common" id="link_more_cmd" title="测试命令">▲</a>
                 </div>
@@ -1007,7 +959,7 @@
         <!--扩展区域结束-->
         <!--普通提示框-->
         <div class="window-extend-area with-mask upper" id="common_message">
-            <a href="#" class="title-close black" id="common_message_close"></a>
+            <a href="#" class="title-close black" aria-label="关闭" id="common_message_close"></a>
             <h3 id="common_message_title">测试消息</h3>
             <p id="common_message_text">测试消息文字，尝试 DEBUG</p>
             <div class="text-right" style="position: absolute;bottom: 0; left: 15px; right: 15px; height :45px;">
@@ -1017,7 +969,7 @@
         <div class="window-extend-area-mask upper"></div>
         <!--更多命令提示框-->
         <div class="window-extend-area with-mask upper" id="cmds_message" style="bottom: 90px; top :30px; left: -15px; right: -15px; padding: 10px 20px; ">
-            <a href="#" class="title-close black" id="cmds_message_close"></a>
+            <a href="#" class="title-close black" aria-label="关闭" id="cmds_message_close"></a>
             <h3>调试命令</h3>
             <p class="text-danger">以下命令仅供调试使用，部分可能存在危险</p>
             <div id="commands_help_area">
@@ -1051,12 +1003,12 @@
         <div class="window-extend-area-mask upper"></div>
         <!--初次提示框-->
         <div class="window-extend-area with-mask upper" id="hello_message">
-            <a href="#" id="link_close_hello_message" class="btn-close-extend-area"><i>&nbsp;</i></a>
+            <a href="#" id="link_close_hello_message" class="btn-close-extend-area" aria-label="关闭"><i>&nbsp;</i></a>
         </div>
         <div class="window-extend-area-mask upper"></div>
         <!--电源提示框-->
         <div class="window-extend-area with-mask upper" id="power_message" style="bottom: 130px; top :105px; left: -10px; right: -10px; padding: 10px 20px; ">
-            <a href="#" id="link_close_power_message" class="btn-close-extend-area"><i>&nbsp;</i></a>
+            <a href="#" id="link_close_power_message" class="btn-close-extend-area" aria-label="关闭"><i>&nbsp;</i></a>
             <h3>选择要执行的操作</h3>
             <a class="op-item" id="link_shutdown" href="#">
                 <img class="shutdown" />
@@ -1102,7 +1054,7 @@
         <div class="window-extend-area-mask upper"></div>
         <!--退出提示框-->
         <div class="window-extend-area with-mask upper" id="exit_message" style="bottom: 135px; top :135px; left: -10px; right: -10px; padding: 10px 20px;">
-            <a href="#" class="btn-close-extend-area" id="exit_message_close"><i>&nbsp;</i></a>
+            <a href="#" class="btn-close-extend-area" aria-label="关闭" id="exit_message_close"><i>&nbsp;</i></a>
             <h3>极域正在运行，您是否还要退出？</h3>
             <p>
                 当前正在控制极域，退出软件会非常不安全。
@@ -1211,6 +1163,8 @@
             $(#exit_message).attributes.addClass("shown");
         }
         function selectTab(btn, targetTab){
+            $(.btn-tab.active).attributes["aria-pressed"] = "false";
+            btn.attributes["aria-pressed"] = "true";
             $(.btn-tab.active).attributes.removeClass("active");
             $(.window-page.active).attributes.removeClass("active");
             btn.attributes.addClass("active");
