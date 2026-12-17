@@ -135,8 +135,8 @@ int JTAppInternal::CheckAndInstall()
 	//安装HOOK dll
 	if (Path::Exists(fullHookerPath) && !ResFileMatches(hInstance, MAKEINTRESOURCE(IDR_DLL_HOOKS), L"BIN", fullHookerPath.c_str())) {
 		if (!DeleteFile(fullHookerPath.c_str())) {
+			// 旧 Hook 可能正被极域进程加载。更新失败不阻止启动，下次启动再试。
 			appLogger->LogError2(L"无法替换旧 Hook 文件：%s (%d) %s", PRINT_LAST_ERROR_STR, fullHookerPath.c_str());
-			return -1;
 		}
 	}
 	if (!Path::Exists(fullHookerPath) && InstallResFile(hInstance, MAKEINTRESOURCE(IDR_DLL_HOOKS), L"BIN", fullHookerPath.c_str()) != EXTRACT_RES::ExtractSuccess)
