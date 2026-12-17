@@ -25,11 +25,11 @@
         .window-shadow {
             position: relative;
         }
-        /* Narrow sleeve, fixed 430 x 520 host. */
+        /* Narrow sleeve, fixed 430 x 560 host. */
         .window-box {
             position: relative;
             margin: 20px;
-            height: 480px;
+            height: 520px;
             background: #f6edcf;
             color: #161510;
             font-family: Arial, "Microsoft YaHei", sans-serif;
@@ -171,8 +171,7 @@
             position: relative;
             padding: 8px 0 0 56px;
             border-top: 2px solid #161510;
-            height: 76px;
-            overflow-y: auto;
+            overflow: visible;
         }
         #status_icon {
             position: absolute;
@@ -484,6 +483,7 @@
             float: right;
         }
         .cfg-link::after {
+            content: "";
             display: inline-block;
             position: absolute;
             left: -29px;
@@ -827,7 +827,7 @@
             <div class="tooltip" id="tooltip_fast" style="top: 100px; left: 30px; right: 30px"></div>
         </div>
         <div class="window-tooltips-bottom">
-            <div class="tooltip tooltip-vesion" style="bottom: 384px; right: 16px; width: 180px">当前版本 ：<span id="tooltip_version"></span><br /><small>点击查看帮助</small></div>
+            <div class="tooltip tooltip-vesion" style="bottom: 424px; right: 16px; width: 180px">当前版本 ：<span id="tooltip_version"></span><br /><small>点击查看帮助</small></div>
             <div class="tooltip tooltip-jiyu-pid" style="bottom: 86px; left: 30px; width: 300px;padding-top:8px;padding-bottom:8px">StudentMain.exe PID : <span id="status_jiyu_pid">未知</span><br /><small>点击杀死极域电子教室</small></div>
             <div class="tooltip tooltip-jiyu-restart" style="bottom: 86px; left: 30px; width: 300px;padding-top:8px;padding-bottom:8px"><h4 class="m-0">极域位置</h4><span id="status_jiyu_path" style="color: #cecece">未找到极域电子教室</span></div>
             <div class="tooltip tooltip-topmost" id="tooltip_top" style="bottom: 83px; left: 83px; width: 70px">本窗口置顶</div>
@@ -891,9 +891,9 @@
                     </div>
                     <div class="form-item" style="width: 280px; margin-top: 2px;">
                         <div style="display: flex; align-items: center; gap: 4px;">
-                            <a href="#" id="link_choose_fakescreen" class="cfg-link text-info" style="font-size: 12px; white-space: nowrap;">选择图片…</a>
+                            <a href="#" id="link_choose_fakescreen" class="cfg-link text-info" style="margin-left: 30px; width: auto; font-size: 12px; white-space: nowrap;">选择图片…</a>
                             <span id="text_fakescreen_path" style="font-size: 11px; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;"></span>
-                            <a href="#" id="link_clear_fakescreen" class="cfg-link text-danger" style="font-size: 11px; display: none;">清除</a>
+                            <a href="#" id="link_clear_fakescreen" class="text-danger" style="font-size: 11px; display: none;">清除</a>
                         </div>
                         <div id="text_fakescreen_status" style="font-size: 11px; color: #b94a48; margin-left: 28px; min-height: 16px;"></div>
                     </div>

@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="#"><img src="https://img.shields.io/badge/language-C++-blue.svg"></a>
-  <a href="https://github.com/zsyn666/JiYuTrainer_Next/releases"><img src="https://img.shields.io/badge/version-1.7-green.svg"></a>
+  <a href="https://github.com/zsyn666/JiYuTrainer_Next/releases"><img src="https://img.shields.io/badge/version-1.8-green.svg"></a>
   <a href="https://github.com/zsyn666/JiYuTrainer_Next/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange.svg"></a>
 </p>
 
