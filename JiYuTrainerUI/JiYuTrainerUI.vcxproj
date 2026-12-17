@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -213,6 +213,7 @@
     <Image Include="..\JiYuTrainer\JiYuKillerLoader.ico" />
     <Image Include="res\bg-area.png" />
     <Image Include="res\bg-main-state.png" />
+    <Image Include="res\config-checkbox.png" />
     <Image Include="res\bg-shadow.png" />
     <Image Include="res\btn-close.png" />
     <Image Include="res\btn-footers.png" />
@@ -241,6 +242,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="AttackWindow.html" />
+    <None Include="ConfigWindow.html" />
     <None Include="HelpWindow.html" />
     <None Include="MainWindow.html" />
     <None Include="ScanIPWindow.html" />

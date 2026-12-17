@@ -17,6 +17,7 @@
 #define IDI_WARN                        147
 #define IDD_SETTINGS_MORE               148
 #define IDD_SETTINGS_DEBUG              149
+#define IDR_HTML_CONFIG                 154
 #define IDR_HTML1                       150
 #define IDR_HTML_ATTACK                 150
 #define IDR_HTML2                       152

@@ -1,0 +1,460 @@
+<html>
+<head>
+    <title>软件高级参数配置</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 780px;
+            height: 640px;
+            overflow: hidden;
+            background: #f6edcf;
+            color: #161510;
+        }
+        body {
+            position: relative;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            font-size: 16px;
+            line-height: normal;
+        }
+        * { box-sizing: border-box; }
+        a { color: #161510; text-decoration: none; }
+        .frame {
+            position: absolute;
+            left: 0; top: 0; right: 0; bottom: 0;
+            border: 2px solid #161510;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .rule { position: absolute; height: 2px; background: #161510; }
+        #top-rule { left: 26px; top: 61px; width: 728px; }
+        #footer-rule { left: 26px; top: 560px; width: 728px; }
+
+        .brand {
+            position: absolute;
+            left: 24px; top: 19px;
+            font: 700 20px/26px Arial, "Microsoft YaHei", sans-serif;
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+        .top-meta {
+            position: absolute;
+            top: 22px;
+            height: 20px;
+            font: bold 14px/20px "Courier New", monospace;
+            letter-spacing: .25px;
+            white-space: nowrap;
+        }
+        #settings-label { position: absolute; left: 569px; }
+        #meta-slash { position: absolute; left: 667px; }
+        #meta-index { position: absolute; left: 704px; }
+        #btn_close {
+            position: absolute;
+            left: 733px; top: 22px;
+            width: 22px; height: 20px;
+            font: bold 17px/20px "Courier New", monospace;
+            text-align: center;
+            letter-spacing: 0;
+        }
+        #btn_close:hover { color: #ff5026; }
+        .eyebrow {
+            position: absolute;
+            top: 86px;
+            height: 16px;
+            font: bold 12px/16px "Courier New", monospace;
+            letter-spacing: .55px;
+            white-space: nowrap;
+        }
+        #eyebrow-config { left: 26px; }
+        #eyebrow-slash { left: 147px; }
+        #eyebrow-side { left: 178px; }
+        .headline {
+            position: absolute;
+            left: 24px; top: 111px;
+            margin: 0;
+            font: 700 28px/38px "Microsoft YaHei", Arial, sans-serif;
+            white-space: nowrap;
+        }
+        .art {
+            position: absolute;
+            left: 546px; top: 80px;
+            width: 206px; height: 140px;
+            display: block;
+        }
+        .tabs {
+            position: absolute;
+            left: 26px; top: 169px;
+            width: 206px; height: 48px;
+            font-size: 0;
+            white-space: nowrap;
+            border: 2px solid #161510;
+            background: #f6edcf;
+        }
+        .tab {
+            display: inline-block;
+            width: 100px; height: 44px;
+            margin-right: 2px;
+            font: bold 16px/44px "Microsoft YaHei", Arial, sans-serif;
+            text-align: center;
+            vertical-align: top;
+            color: #161510;
+            background: #f6edcf;
+        }
+        #tab_debug { margin-right: 0; }
+        .tab.active { background: #ff5026; text-decoration: underline; }
+        .tab:hover { text-decoration: underline; }
+
+        .page { display: none; }
+        .page.active { display: block; }
+        .section {
+            position: absolute;
+            width: 350px;
+            border-top: 2px solid #161510;
+        }
+        #sec-driver, #sec-hotkey { top: 238px; height: 160px; }
+        #sec-extra, #sec-hidden { top: 397px; height: 163px; }
+        #sec-driver, #sec-extra { left: 26px; }
+        #sec-hotkey, #sec-hidden { left: 404px; }
+        .sec-head {
+            height: 48px;
+            padding-top: 11px;
+            border-bottom: 1px solid #161510;
+        }
+        .sec-head .num {
+            display: inline-block;
+            width: 34px; height: 24px;
+            margin-left: 0;
+            background: #161510;
+            color: #f6edcf;
+            text-align: center;
+            font: bold 14px/24px "Courier New", monospace;
+        }
+        .sec-head h2 {
+            display: inline-block;
+            margin: 0 0 0 15px;
+            font: 700 18px/24px "Microsoft YaHei", Arial, sans-serif;
+            vertical-align: top;
+        }
+        .opt-row {
+            display: block;
+            margin: 0;
+            height: 45px;
+            line-height: 45px;
+            border-bottom: 1px solid #161510;
+            white-space: nowrap;
+        }
+        .opt-row:last-child { border-bottom: 0; }
+        #sec-driver .sec-head, #sec-driver .opt-row { border-color: #646152; }
+        .opt-row input[type=checkbox] {
+            width: 18px; height: 18px;
+            margin: 0 6px 0 0; padding: 0;
+            vertical-align: middle;
+            border: 0;
+            outline: none;
+            background: url(res:config-checkbox.png) no-repeat 0 0;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .opt-row input[type=checkbox]:checked { background-position: -18px 0; }
+        .opt-row input[type=checkbox]:disabled { background-position: -36px 0; }
+        .opt-row input[type=checkbox]:checked:disabled { background-position: -54px 0; }
+        .opt-row input[type=checkbox]:hover { outline: 1px solid #ff5026; outline-offset: 2px; }
+        .opt-label { display: inline-block; margin: 0; font-size: 16px; line-height: 20px; vertical-align: middle; }
+        .opt-row input[type=checkbox]:disabled + .opt-label { color: #646152; }
+        .hotkey-row { position: relative; display: block; }
+        .hotkey-label { position: absolute; left: 0; top: 14px; font-size: 16px; line-height: 22px; }
+        .hotkey {
+            position: absolute;
+            right: 0; top: 14px;
+            width: 133px; height: 31px;
+            border-bottom: 2px solid #161510;
+            font: bold 15px/27px "Courier New", monospace;
+            text-align: right;
+            padding-right: 4px;
+            cursor: pointer;
+            outline: none;
+        }
+        .hotkey:focus { background: #ff5026; }
+
+        #footer-note {
+            position: absolute;
+            left: 26px; top: 584px;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: -.35px;
+            white-space: nowrap;
+        }
+        .btn {
+            position: absolute;
+            top: 576px;
+            width: 72px; height: 48px;
+            display: block;
+            box-sizing: border-box;
+            font: 700 18px/44px "Microsoft YaHei", Arial, sans-serif;
+            text-align: center;
+        }
+        #btn_save { left: 594px; background: #161510; color: #f6edcf; border: 2px solid #161510; }
+        #btn_cancel { left: 682px; background: #f6edcf; color: #161510; border: 2px solid #161510; }
+        #btn_save:hover { background: #ff5026; border-color: #161510; }
+        #btn_cancel:hover { background: #ff5026; }
+
+        /* Debug tab: same paper / ink vocabulary, more compact because it has more controls. */
+        .dsec {
+            position: absolute;
+            width: 350px;
+            border-top: 2px solid #161510;
+        }
+        #dsec-kill, #dsec-inject { top: 238px; }
+        #dsec-misc, #dsec-controller { top: 397px; }
+        #dsec-kill, #dsec-misc { left: 26px; }
+        #dsec-inject, #dsec-controller { left: 404px; }
+        .dsec .sec-head { height: 48px; }
+        .drow {
+            display: block;
+            height: 36px;
+            line-height: 36px;
+            padding: 0;
+            border-bottom: 1px solid #161510;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .drow:last-child { border-bottom: 0; }
+        .drow.compact { height: 28px; }
+        .drow input[type=checkbox] { width: 18px; height: 18px; margin: 0 9px 0 0; vertical-align: middle; }
+        .drow .dlabel { display: inline-block; margin: 0; line-height: 20px; vertical-align: middle; }
+        .drow input[type=radio] { width: 15px; height: 15px; margin: 0 8px 0 0; vertical-align: middle; }
+        .drow .rgap { width: 12px; }
+        .drow .spacer { flex: 1; }
+        .drow select {
+            float: right;
+            margin-top: 5px;
+            width: 168px; height: 25px;
+            border: 2px solid #161510;
+            background: #f6edcf;
+            color: #161510;
+            font: 14px "Microsoft YaHei", Arial, sans-serif;
+        }
+        .drow input[type=text] {
+            width: 70px; height: 24px;
+            margin: 0 0 0 12px;
+            vertical-align: middle;
+            border: 0;
+            border-bottom: 2px solid #161510;
+            background: #f6edcf;
+            color: #161510;
+            font: bold 14px "Courier New", monospace;
+        }
+        .dnote { margin: 6px 0 0; font-size: 13px; line-height: 20px; color: #646152; }
+        .dnote-wrap { padding: 3px 0 0; }
+    </style>
+</head>
+<body>
+    <div class="frame"></div>
+    <div class="brand" id="brand">JiYuTrainer_Next</div>
+    <div class="top-meta" aria-hidden="true">
+        <span id="settings-label">SETTINGS</span>
+        <span id="meta-slash">/</span>
+        <span id="meta-index">01</span>
+    </div>
+    <a id="btn_close" href="#" aria-label="关闭">X</a>
+    <div id="top-rule" class="rule"></div>
+
+    <div class="eyebrow" id="eyebrow-config">CONFIGURATION</div>
+    <div class="eyebrow" id="eyebrow-slash">/</div>
+    <div class="eyebrow" id="eyebrow-side">SIDE A</div>
+    <h1 class="headline">软件高级参数配置</h1>
+    <img class="art" src="res:bg-main-state.png" alt="" />
+
+    <div class="tabs">
+        <a class="tab active" id="tab_advanced" href="#" role="tab">高级配置</a>
+        <a class="tab" id="tab_debug" href="#" role="tab">调试配置</a>
+    </div>
+
+    <div class="page active" id="page_advanced">
+        <section class="section" id="sec-driver">
+            <div class="sec-head"><span class="num">01</span><h2>软件驱动</h2></div>
+            <label class="opt-row" for="check_disable_driver">
+                <input type="checkbox" id="check_disable_driver" />
+                <span class="opt-label">禁用软件内核驱动</span>
+            </label>
+            <label class="opt-row" for="check_self_protect">
+                <input type="checkbox" id="check_self_protect" checked="checked" />
+                <span class="opt-label">驱动层自我保护</span>
+            </label>
+        </section>
+        <section class="section" id="sec-hotkey">
+            <div class="sec-head"><span class="num">02</span><h2>快捷键</h2></div>
+            <div class="opt-row hotkey-row">
+                <span class="hotkey-label">紧急全屏</span>
+                <div class="hotkey" id="hotkey_fk" tabindex="0" role="button" aria-label="紧急全屏快捷键">Ctrl + Alt + F</div>
+                <input type="hidden" id="hotkey_fk_value" value="1606" />
+            </div>
+            <div class="opt-row hotkey-row">
+                <span class="hotkey-label">显示 / 隐藏窗口</span>
+                <div class="hotkey" id="hotkey_showhide" tabindex="0" role="button" aria-label="显示或隐藏窗口快捷键">Ctrl + Alt + D</div>
+                <input type="hidden" id="hotkey_showhide_value" value="1604" />
+            </div>
+        </section>
+        <section class="section" id="sec-extra">
+            <div class="sec-head"><span class="num">03</span><h2>附加控制</h2></div>
+            <label class="opt-row" for="check_auto_force_kill">
+                <input type="checkbox" id="check_auto_force_kill" />
+                <span class="opt-label">不客气模式</span>
+            </label>
+            <label class="opt-row" for="check_auto_include_full">
+                <input type="checkbox" id="check_auto_include_full" />
+                <span class="opt-label">启用严格窗口控制模式</span>
+            </label>
+        </section>
+        <section class="section" id="sec-hidden">
+            <div class="sec-head"><span class="num">04</span><h2>程序隐藏</h2></div>
+            <label class="opt-row" for="check_hide_tray">
+                <input type="checkbox" id="check_hide_tray" />
+                <span class="opt-label">隐藏任务栏图标</span>
+            </label>
+            <label class="opt-row" for="check_hide_virus_window">
+                <input type="checkbox" id="check_hide_virus_window" checked="checked" />
+                <span class="opt-label">隐藏极域端控制输出窗口</span>
+            </label>
+        </section>
+    </div>
+
+    <div class="page" id="page_debug">
+        <section class="dsec" id="dsec-kill">
+            <div class="sec-head"><span class="num">01</span><h2>结束进程模式</h2></div>
+            <label class="drow" for="radio_kill_tp">
+                <input type="radio" name="killprocess" id="radio_kill_tp" />
+                <span class="dlabel">TerminateProcess (Weak)</span>
+            </label>
+            <label class="drow" for="radio_kill_ntp">
+                <input type="radio" name="killprocess" id="radio_kill_ntp" checked="checked" />
+                <span class="dlabel">NtTerminateProcess (Default)</span>
+            </label>
+            <label class="drow" for="radio_kill_kernel">
+                <input type="radio" name="killprocess" id="radio_kill_kernel" />
+                <span class="dlabel">内核模式 (APC + PspExitThread)</span>
+            </label>
+        </section>
+        <section class="dsec" id="dsec-inject">
+            <div class="sec-head"><span class="num">02</span><h2>病毒注入模式</h2></div>
+            <div class="drow">
+                <span class="dlabel">InjectMode</span>
+                <select id="select_inject_mode">
+                    <option value="RemoteThread">RemoteThread</option>
+                    <option value="HookDllStub">HookDllStub</option>
+                </select>
+            </div>
+            <label class="drow" for="check_inject_master">
+                <input type="checkbox" id="check_inject_master" />
+                <span class="dlabel">InjectMasterHelper</span>
+            </label>
+            <label class="drow" for="check_inject_proc64">
+                <input type="checkbox" id="check_inject_proc64" />
+                <span class="dlabel">InjectProcHelper64</span>
+            </label>
+        </section>
+        <section class="dsec" id="dsec-misc">
+            <div class="sec-head"><span class="num">03</span><h2>高级程序配置</h2></div>
+            <label class="drow compact" for="check_always_check_update">
+                <input type="checkbox" id="check_always_check_update" />
+                <span class="dlabel">AlwaysCheckUpdate</span>
+            </label>
+            <label class="drow compact" for="check_force_install_cwd">
+                <input type="checkbox" id="check_force_install_cwd" />
+                <span class="dlabel">ForceInstallInCurrentDir</span>
+            </label>
+            <label class="drow compact" for="check_force_disable_watchdog">
+                <input type="checkbox" id="check_force_disable_watchdog" />
+                <span class="dlabel">ForceDisableWatchDog</span>
+            </label>
+            <div class="drow compact">
+                <span class="dlabel">CKInterval (ms)</span>
+                <input type="text" id="input_ck_interval" value="3100" />
+            </div>
+        </section>
+        <section class="dsec" id="dsec-controller">
+            <div class="sec-head"><span class="num">04</span><h2>自动控制器启停</h2></div>
+            <label class="drow compact" for="check_enable_controller">
+                <input type="checkbox" id="check_enable_controller" />
+                <span class="dlabel">启用控制器</span>
+            </label>
+            <div class="dnote-wrap">
+                <p class="dnote">（重要）控制器和检测器负责检查和控制极域，如果关闭将导致极域脱离控制或无法检测到极域的操作。不建议关闭，仅调试时使用。</p>
+            </div>
+        </section>
+    </div>
+
+    <div id="footer-rule" class="rule"></div>
+    <div id="footer-note">部分配置需重启软件后生效。</div>
+    <a class="btn" id="btn_save" href="#">保存</a>
+    <a class="btn" id="btn_cancel" href="#">取消</a>
+
+    <script type="text/tiscript">
+        function hotkeyKeyName(vk) {
+            if (vk >= 65 && vk <= 90) return String.fromCharCode(vk);
+            if (vk >= 48 && vk <= 57) return String.fromCharCode(vk);
+            if (vk >= 112 && vk <= 123) return "F" + (vk - 111);
+            var names = {
+                8: "Backspace", 9: "Tab", 13: "Enter", 32: "Space",
+                33: "PageUp", 34: "PageDown", 35: "End", 36: "Home",
+                37: "Left", 38: "Up", 39: "Right", 40: "Down",
+                45: "Insert", 46: "Delete", 186: ";", 187: "=", 188: ",",
+                189: "-", 190: ".", 191: "/", 192: "`", 219: "[", 220: "\\",
+                221: "]", 222: "'"
+            };
+            return names[vk] || ("Key" + vk);
+        }
+        function hotkeyText(code) {
+            if (!code) return "点击设置";
+            var mods = (code >> 8) & 255;
+            var vk = code & 255;
+            var out = [];
+            if (mods & 2) out.push("Ctrl");
+            if (mods & 4) out.push("Alt");
+            if (mods & 1) out.push("Shift");
+            out.push(hotkeyKeyName(vk));
+            return out.join(" + ");
+        }
+        function setHotkeyValue(displayId, valueId, code) {
+            var el = document.getElementById(displayId);
+            document.getElementById(valueId).value = code;
+            el.text = hotkeyText(code);
+        }
+        function bindHotkey(displayId, valueId) {
+            var el = document.getElementById(displayId);
+            el.on("keydown", function(evt) {
+                var k = evt.keyCode;
+                if (k == 16 || k == 17 || k == 18) return true;
+                if (k == 27) { el.blur(); return true; }
+                if (k == 8 || k == 46) { setHotkeyValue(displayId, valueId, 0); return true; }
+                var mods = 0;
+                if (evt.ctrlKey) mods |= 2;
+                if (evt.altKey) mods |= 4;
+                if (evt.shiftKey) mods |= 1;
+                setHotkeyValue(displayId, valueId, (mods << 8) | k);
+                return true;
+            });
+        }
+        bindHotkey("hotkey_fk", "hotkey_fk_value");
+        bindHotkey("hotkey_showhide", "hotkey_showhide_value");
+
+        // Drag the borderless window by its masthead.
+        (function() {
+            var xoff = 0, yoff = 0;
+            var dragging = false;
+            var dragTarget = document.getElementById("top-rule");
+            view.root.on("mousedown", function(evt) {
+                var t = evt.target;
+                if (t.id != "top-rule" && t.id != "brand") return;
+                xoff = evt.x; yoff = evt.y; dragging = true;
+                view.root.capture(true);
+                while (dragging) view.doEvent();
+            });
+            view.root.on("mousemove", function(evt) {
+                if (dragging) view.move(evt.xScreen - xoff, evt.yScreen - yoff, true);
+            });
+            view.root.on("mouseup", function() { if (dragging) { dragging = false; view.root.capture(false); } });
+        })();
+    </script>
+</body>
+</html>
