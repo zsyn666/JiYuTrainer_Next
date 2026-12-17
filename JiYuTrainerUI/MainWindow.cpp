@@ -132,8 +132,10 @@ sciter::value MainWindow::docunmentComplete()
 	body = root.find_first("body");
 	sciter::dom::element tooltip_version = root.get_element_by_id(L"tooltip_version");
 	sciter::dom::element about_version = root.get_element_by_id(L"about_version");
-	tooltip_version.set_text(L"V" CURRENT_VERSION);
-	about_version.set_text(L"V" CURRENT_VERSION);
+	sciter::dom::element footer_version = root.get_element_by_id(L"footer_version");
+	tooltip_version.set_text(L"v" CURRENT_VERSION);
+	about_version.set_text(L"v" CURRENT_VERSION);
+	footer_version.set_text(L"JiYuTrainer_Next  v" CURRENT_VERSION);
 
 	status_jiyu_pid = root.get_element_by_id(L"status_jiyu_pid");
 	status_jiyu_path = root.get_element_by_id(L"status_jiyu_path");
@@ -271,7 +273,7 @@ void MainWindow::OnWmHotKey(WPARAM wParam)
 	}
 	if (wParam == hotkeySwFull) {
 		if(!currentWorker->SwitchFakeFull())
-			ShowTrayBaloonTip(L"JiYu Trainer 提示", L"您已退出假装全屏模式");
+			ShowTrayBaloonTip(L"JiYuTrainer_Next 提示", L"您已退出假装全屏模式");
 	}
 }
 void MainWindow::OnWmTimer(WPARAM wParam)
@@ -402,20 +404,20 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 		}	
 		else if (cmd == L"jypasswd") { 
 			LPCWSTR passwd;
-			int res = MessageBox(_hWnd, L"您是否希望使用解密模式读取极域密码？\n选择 [是]  使用解密模式读取极域密码，适用于极域6.0版本\n选择 [否]  则直接读取极域注册表密码，适用于极域老版本", L"JiYuTrainer - 提示", MB_ICONASTERISK | MB_YESNOCANCEL);
+			int res = MessageBox(_hWnd, L"您是否希望使用解密模式读取极域密码？\n选择 [是]  使用解密模式读取极域密码，适用于极域6.0版本\n选择 [否]  则直接读取极域注册表密码，适用于极域老版本", L"JiYuTrainer_Next - 提示", MB_ICONASTERISK | MB_YESNOCANCEL);
 			if (res == IDYES) passwd = (LPCWSTR)currentWorker->RunOperation(TrainerWorkerOp3);
 			else if (res == IDNO) passwd = (LPCWSTR)currentWorker->RunOperation(TrainerWorkerOp2);
 			else return;
 			if (passwd) {
 				if (StrEmepty(passwd)) {
-					MessageBox(_hWnd, L"已成功读取极域密码，密码为空。", L"JiYuTrainer - 提示", MB_ICONINFORMATION);
+					MessageBox(_hWnd, L"已成功读取极域密码，密码为空。", L"JiYuTrainer_Next - 提示", MB_ICONINFORMATION);
 				}
 				else {
 					FAST_STR_BINDER(str, L"已成功读取极域密码，\n密码是：%s", 128, passwd);
-					MessageBox(_hWnd, str, L"JiYuTrainer - 提示", MB_ICONINFORMATION);
+					MessageBox(_hWnd, str, L"JiYuTrainer_Next - 提示", MB_ICONINFORMATION);
 				}
 			}
-			else MessageBox(_hWnd, L"极域电子教室密码读取失败！或许你可以用 mythware_super_password 试试", L"JiYuTrainer - 提示", MB_ICONEXCLAMATION);
+			else MessageBox(_hWnd, L"极域电子教室密码读取失败！或许你可以用 mythware_super_password 试试", L"JiYuTrainer_Next - 提示", MB_ICONEXCLAMATION);
 		}
 		else if (cmd == L"attack") {
 			if (currentAttackWindow == nullptr)
@@ -426,9 +428,9 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 		else if (cmd == L"unload_netfilter") {
 			if (MessageBox(_hWnd, L"您是否希望解除极域的网络控制？此操作会卸载极域的网络过滤驱动，卸载以后网络将不受其控制。\n" 
 				"卸载过程中可能卡顿，请等待程序执行完成。\n此操作只需执行一次即可。\n提示：在卸载完成以后最好在“控制面板”>"
-				"“网络和共享中心”>“更改适配器选项”，选本地连接，右键禁用再启用，这样可以重启网络使设置生效。", L"JiYuTrainer - 提示", MB_ICONWARNING | MB_YESNO) == IDYES)
+				"“网络和共享中心”>“更改适配器选项”，选本地连接，右键禁用再启用，这样可以重启网络使设置生效。", L"JiYuTrainer_Next - 提示", MB_ICONWARNING | MB_YESNO) == IDYES)
 				if (currentWorker->RunOperation(TrainerWorkerOp5))
-					MessageBox(_hWnd, L"卸载极域的网络过滤驱动成功", L"JiYuTrainer - 提示", MB_ICONINFORMATION);
+					MessageBox(_hWnd, L"卸载极域的网络过滤驱动成功", L"JiYuTrainer_Next - 提示", MB_ICONINFORMATION);
 		}
 		else if (cmd == L"uj") {
 			if (currentWorker) {
@@ -442,7 +444,7 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 		else if (cmd == L"test2") currentWorker->SendMessageToVirus(L"test2:f");
 		else if (cmd == L"test3") MessageBox(hWndMain, L"MessageBox", L"test3", 0);
 		else if (cmd == L"test5") {
-			ShowUpdateMessage(L"您的 JiYu Trainer 是最新版本", L"您的 JiYu Trainer 是最新的版本! 时常更新是个好习惯，可以给你带来更好的软件使用体验");
+			ShowUpdateMessage(L"您的 JiYuTrainer_Next 是最新版本", L"您的 JiYuTrainer_Next 是最新的版本! 时常更新是个好习惯，可以给你带来更好的软件使用体验");
 		}
 		else if (cmd == L"test6") {
 			ShowUpdateMessage(L"更新失败", L"检查更新失败，请检查您的网络连接？");
@@ -588,7 +590,7 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			if (JUpdater_CheckInternet()) {
 				int updateStatus = JUpdater_CheckUpdate(true);
 				CloseFastTip();
-				if (updateStatus == UPDATE_STATUS_LATEST)  ShowUpdateMessage(L"您的 JiYu Trainer 是最新版本", L"您的 JiYu Trainer 是最新的版本！时常更新是个好习惯，可以给你带来更好的软件使用体验");
+				if (updateStatus == UPDATE_STATUS_LATEST)  ShowUpdateMessage(L"您的 JiYuTrainer_Next 是最新版本", L"您的 JiYuTrainer_Next 是最新的版本！时常更新是个好习惯，可以给你带来更好的软件使用体验");
 				else if (updateStatus == UPDATE_STATUS_HAS_UPDATE) GetUpdateInfo();
 				else if (updateStatus == UPDATE_STATUS_COULD_NOT_CONNECT) ShowUpdateMessage(L"更新失败",  L"检查更新失败，请检查您的网络连接？");
 				else if (updateStatus == UPDATE_STATUS_NOT_SUPPORT) ShowUpdateMessage(L"更新服务器返回了错误的结果", L"(⊙o⊙)？糟糕，更新服务器出了一点故障，请你稍后再试");
@@ -615,18 +617,18 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			Close();
 		}
 		else if (ele.get_attribute("id") == L"link_uninstall") {
-			if (MessageBox(_hWnd, L"你是否真的要卸载本软件？\n卸载会删除本软件相关安装文件，但不会删除源安装包；并且卸载过程中会暂时结束极域主进程，稍后您需要手动启动极域。", L"JiYuTrainer - 警告", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
+			if (MessageBox(_hWnd, L"你是否真的要卸载本软件？\n卸载会删除本软件相关安装文件，但不会删除源安装包；并且卸载过程中会暂时结束极域主进程，稍后您需要手动启动极域。", L"JiYuTrainer_Next - 警告", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
 				currentApp->UnInstall();
 		}
 		else if (ele.get_attribute("id") == L"link_read_jiyu_password" || ele.get_attribute("id") == L"link_read_jiyu_password2") { OnRunCmd(L"jypasswd"); CloseCmdsTip(); }
 		else if (ele.get_attribute("id") == L"link_unload_netfilter") { OnRunCmd(L"unload_netfilter"); CloseCmdsTip(); }
 		else if (ele.get_attribute("id") == L"link_hide") { OnRunCmd(L"hide"); }
 		else if (ele.get_attribute("id") == L"link_shutdown") {
-			if (MessageBox(_hWnd, L"你是否真的要关闭电脑？", L"JiYuTrainer - 警告", MB_YESNO | MB_ICONEXCLAMATION) == IDYES) 
+			if (MessageBox(_hWnd, L"你是否真的要关闭电脑？", L"JiYuTrainer_Next - 警告", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
 				OnRunCmd(L"sss");
 		}
 		else if (ele.get_attribute("id") == L"link_reboot") {
-			if (MessageBox(_hWnd, L"你是否真的要重启电脑？", L"JiYuTrainer - 警告", MB_YESNO | MB_ICONEXCLAMATION) == IDYES) 
+			if (MessageBox(_hWnd, L"你是否真的要重启电脑？", L"JiYuTrainer_Next - 警告", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
 				OnRunCmd(L"ssr");
 		}
 		else if (ele.get_attribute("id") == L"link_more_settings") ShowMoreSettings(_hWnd);
@@ -635,7 +637,7 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			if (SysHlp::ChooseFileSingal(_hWnd, NULL, L"请选择极域主进程 StudentMain.exe 的位置", L"StudentMain.exe\0*.exe\0所有文件(*.*)\0*.*\0\0\0",
 				strFilename, NULL, strFilename, MAX_PATH)) {		
 				if (currentWorker->AppointStudentMainLocation(strFilename)) ShowFastTip(L"已更改极域主进程位置");
-				else MessageBox(hWndMain, L"您选择的主进程位置无效。", L"JiYuTrainer - 提示", MB_ICONEXCLAMATION);
+				else MessageBox(hWndMain, L"您选择的主进程位置无效。", L"JiYuTrainer_Next - 提示", MB_ICONEXCLAMATION);
 			}
 		}
 		else if (ele.get_attribute("id") == L"link_choose_fakescreen") {
@@ -1004,7 +1006,7 @@ void MainWindow::CreateTrayIcon(HWND hDlg) {
 	nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_INFO | NIF_TIP;
 	nid.uCallbackMessage = WM_USER;
 	nid.hIcon = LoadIcon(currentApp->GetInstance(), MAKEINTRESOURCE(IDI_APP));
-	lstrcpy(nid.szTip, L"JiYuTrainer");
+	lstrcpy(nid.szTip, L"JiYuTrainer_Next");
 	Shell_NotifyIcon(NIM_ADD, &nid);
 }
 void MainWindow::ShowTrayBaloonTip(const wchar_t* title, const wchar_t* text) {
@@ -1081,7 +1083,7 @@ LRESULT CALLBACK MainWindow::wndProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 			ShowWindow(hWnd, SW_HIDE);
 			if (!self->setTopMost) SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 			if (!self->hideTipShowed) {
-				self->ShowTrayBaloonTip(L"JiYu Trainer 提示", L"窗口隐藏到此处了，双击这里显示主界面");
+				self->ShowTrayBaloonTip(L"JiYuTrainer_Next 提示", L"窗口隐藏到此处了，双击这里显示主界面");
 				self->hideTipShowed = true;
 			}
 			return TRUE;

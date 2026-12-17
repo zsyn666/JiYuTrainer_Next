@@ -1,16 +1,11 @@
-# JiYu Trainer Next
+# JiYuTrainer_Next
 
 基于 [JiYu Trainer](https://github.com/imengyu/JiYuTrainer) 的 fork，由 zsyn666 维护。
 
 ---
 
 <p align="center">
-  <a href="#">
-    <img alt="JiYu Trainer" src="./JiYuTrainerLogo256.png" width="128">
-  </a>
-</p>
-<p align="center">
-  <img alt="JiYu Trainer Title" src="./JiYuTrainerTitle.png">
+  <img alt="JiYuTrainer_Next" src="assets/logo.png" width="220">
 </p>
 <p align="center">不再被极域电子教室控制</p>
 

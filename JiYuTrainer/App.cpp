@@ -25,7 +25,7 @@
 #define CMD_HELP L"\
 工具命令：\n\
 -install-full 开始完整安装命令\n\
--config       打开 JiYuTrainer 高级配置\n\
+-config       打开 JiYuTrainer_Next 高级配置\n\
 -hidden       静默运行模式\n\
 -killst       杀死极域电子教室\n\
 \n\
@@ -479,17 +479,17 @@ int JTAppInternal::RunInternal()
 		appIsConfigMode = true;
 	if (appArgBreak) {
 #ifdef _DEBUG
-		if (MessageBox(NULL, L"This is a Debug version", L"JiYuTrainer - Debug Break", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
+		if (MessageBox(NULL, L"This is a Debug version", L"JiYuTrainer_Next - Debug Break", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
 			DebugBreak();
 #else
-		if (MessageBox(NULL, L"This is a Release version", L"JiYuTrainer - Debug Break", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
+		if (MessageBox(NULL, L"This is a Release version", L"JiYuTrainer_Next - Debug Break", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
 			DebugBreak();
 #endif
 	}
 	if (appCmdHelpMode) {
 		wprintf_s(CMD_HELP);
 		wprintf_s(L"\n");
-		MessageBox(NULL, CMD_HELP, L"JiYuTrainer -命令行提示", MB_ICONINFORMATION);
+		MessageBox(NULL, CMD_HELP, L"JiYuTrainer_Next -命令行提示", MB_ICONINFORMATION);
 		return 0;
 	}
 	if (appKillStMode) {
@@ -786,7 +786,7 @@ INT_PTR CALLBACK JTAppInternal::AVTipWndProc(HWND hDlg, UINT message, WPARAM wPa
 
 		SendMessage(hDlg, WM_SETICON, ICON_SMALL, (LPARAM)LoadIcon(hInstance, MAKEINTRESOURCE(IDI_APP_MAIN)));
 		SendMessage(hDlg, WM_SETICON, ICON_BIG, (LPARAM)LoadIcon(hInstance, MAKEINTRESOURCE(IDI_APP_MAIN)));
-		SetDlgItemText(hDlg, IDC_MESSAGE, FormatString(L"我们检测到您的计算机上安装了 %s 杀毒软件，因为 JiYuTrainer 会对极域进行操作，可能会被杀毒软件误识别为病毒。\n因此我们建议您 关闭杀毒软件 或 添加本软件至白名单。", ((JTAppInternal*)lParam)->existsAntiVirus.c_str()).c_str());
+		SetDlgItemText(hDlg, IDC_MESSAGE, FormatString(L"我们检测到您的计算机上安装了 %s 杀毒软件，因为 JiYuTrainer_Next 会对极域进行操作，可能会被杀毒软件误识别为病毒。\n因此我们建议您 关闭杀毒软件 或 添加本软件至白名单。", ((JTAppInternal*)lParam)->existsAntiVirus.c_str()).c_str());
 		lResult = TRUE;
 		break;
 	}

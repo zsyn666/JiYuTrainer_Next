@@ -235,12 +235,9 @@
     <Image Include="res\JiYuTrainerHelp2.png" />
     <Image Include="res\JiYuTrainerHelp3.png" />
     <Image Include="res\link-icons.png" />
-    <Image Include="res\logo-text.png" />
     <Image Include="res\logo128.png" />
     <Image Include="res\states.png" />
     <Image Include="res\update_bg.png" />
-    <Image Include="res\VERSION-DETAIL.png" />
-    <Image Include="res\version-text.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="AttackWindow.html" />

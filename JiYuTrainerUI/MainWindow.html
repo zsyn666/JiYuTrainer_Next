@@ -1,6 +1,6 @@
 <html>
 <head>
-    <title>JiYu Trainer Main Window</title>
+    <title>JiYuTrainer_Next</title>
     <style>
         html {
             background: transparent;
@@ -855,7 +855,7 @@
             <!--标题栏-->
             <div class="window-title-area" id="title-area">
                 <img src="res:icon-main-small.png" id="title-icon" />
-                <h5 id="title">JiYu Trainer Main Window</h5>
+                <h5 id="title">JiYuTrainer_Next</h5>
                 <a class="title-min" id="btn_min" href="#" title="最小化"></a>
                 <a class="title-close" id="btn_close" href="#" title="关闭"></a>
             </div>
@@ -893,7 +893,7 @@
                 <a class="btn-footers btn-restart" id="btn_restart" href="#"></a>
                 <a class="btn-footers btn-debug" id="btn_debug" href="#"></a>
                 <a class="btn-footers btn-power" id="btn_power" href="#"></a>
-                <span class="version"><img src="res:version-text.png" /></span>
+                <span class="version" id="footer_version" style="font-size:13px; color:#c8c8c8; opacity:.55; letter-spacing:1px; white-space:nowrap;"></span>
             </div>
         </div>
         <!--扩展区域-->
@@ -989,18 +989,18 @@
                 <div style="position: absolute; display: block; left: 0px; top: -20px; right: 0;">
                     <img src="res:logo128.png" style="width:100px; height:100px;border-radius: 30px; box-shadow: 0 0 13px rgba(0,0,0,.5); background-color: #fff;" />
                 </div>
-                <div style="margin-top: 70px">
-                    <img src="res:logo-text.png" style="width:230px; height:auto" />
+                <div style="margin-top: 70px; text-align:center; font-size:20px; font-weight:bold">
+                    JiYuTrainer_Next
                 </div>
                 <div style="text-align:center">
-                    <span id="about_version"></span> Next
+                    <span id="about_version"></span><br />
                     &copy; 2024 zsyn666
                 </div>
                 <br />
-                <a href="#" id="link_help" class="link">软件帮助</a>&nbsp;|&nbsp;<a href="#" id="link_checkupdate" class="link">检查更新</a>&nbsp;<!--|&nbsp;<a href="#" id="link_github" class="link">Github</a>&nbsp;-->|&nbsp;<a href="#" id="link_uninstall" class="link" style="color: rgb(228, 126, 0);font-size: 12px;" title="从此计算机上卸载 JiYu Trainer ">卸载软件</a><br />
+                <a href="#" id="link_help" class="link">软件帮助</a>&nbsp;|&nbsp;<a href="#" id="link_checkupdate" class="link">检查更新</a>&nbsp;<!--|&nbsp;<a href="#" id="link_github" class="link">Github</a>&nbsp;-->|&nbsp;<a href="#" id="link_uninstall" class="link" style="color: rgb(228, 126, 0);font-size: 12px;" title="从此计算机上卸载 JiYuTrainer_Next ">卸载软件</a><br />
                 <br />
                 <div class="alert alert-success">
-                    你喜欢 JiYu Trainer 吗？如果你喜欢，不妨向你的好友推荐一下这个软件吧！
+                    你喜欢 JiYuTrainer_Next 吗？如果你喜欢，不妨向你的好友推荐一下这个软件吧！
                 </div>
             </div>
         </div>
@@ -1091,7 +1091,7 @@
         <div class="window-extend-area with-mask upper" id="isnew_message">
             <div class="new-ver">
                 <span class="text">检测更新</span>
-                <span class="ver" id="isnew_message_title">你的 JiYuTrainer 是最新的版本！</span>
+                <span class="ver" id="isnew_message_title">你的 JiYuTrainer_Next 是最新的版本！</span>
             </div>
             <p id="isnew_message_text">
             </p>

@@ -461,8 +461,8 @@ void VParamInit() {
 	HBITMAP hIconHelp = LoadBitmap(hInst, MAKEINTRESOURCE(IDB_HELP));
 
 	hMenuGb = CreatePopupMenu();
-	AppendMenu(hMenuGb, MF_STRING , IDM_HELP_GB, L"JiYuTrainer 添加的菜单");
-	AppendMenu(hMenuGb, MF_STRING, IDM_HELP_GB2, L"JiYuTrainer 帮助");
+	AppendMenu(hMenuGb, MF_STRING , IDM_HELP_GB, L"JiYuTrainer_Next 添加的菜单");
+	AppendMenu(hMenuGb, MF_STRING, IDM_HELP_GB2, L"JiYuTrainer_Next 帮助");
 	AppendMenu(hMenuGb, MF_SEPARATOR, 0, NULL);
 	AppendMenu(hMenuGb, MF_STRING, IDM_FULL, L"广播窗口全屏");
 	AppendMenu(hMenuGb, MF_STRING, IDM_TOPMOST, L"广播窗口置顶");
@@ -762,7 +762,7 @@ void VBoom() {
 	*/
 }
 void VSendMessageBack(LPCWSTR buff, HWND hDlg) {
-	HWND receiveWindow = FindWindow(NULL, L"JiYu Trainer Main Window");
+	HWND receiveWindow = FindWindow(NULL, L"JiYuTrainer_Next");
 	if (receiveWindow) {
 		COPYDATASTRUCT copyData = { 0 };
 		copyData.lpData = (PVOID)buff;
@@ -1985,7 +1985,7 @@ INT_PTR CALLBACK MainWndProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 	switch (message)
 	{
 	case WM_INITDIALOG: {
-		SetWindowText(hDlg, L"JiYu Trainer Virus Window");
+		SetWindowText(hDlg, L"JiYuTrainer_Next Virus Window");
 
 		hIconRed = LoadBitmap(hInst, MAKEINTRESOURCE(IDB_BITMAP_RED));
 		hIconGreen = LoadBitmap(hInst, MAKEINTRESOURCE(IDB_BITMAP_GREEN));
@@ -2219,7 +2219,7 @@ INT_PTR CALLBACK JiYuWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
 		case IDM_FULL:
 		case IDM_TOPMOST: return SendMessage(hWnd, WM_SYSCOMMAND, wParam, NULL);
 		case IDM_HELP_GB: {
-			MessageBox(hWnd, L"这个右键菜单是 JiYuTrainer 为方便您控制广播全屏和窗口添加的。\n如果您需要打开极域的右键菜单，请在窗口中心右键。\n关于更多帮助，请查看 JiYuTrainer 帮助文档。 ", L"JiYuTrainer 提示", MB_ICONINFORMATION);
+			MessageBox(hWnd, L"这个右键菜单是 JiYuTrainer_Next 为方便您控制广播全屏和窗口添加的。\n如果您需要打开极域的右键菜单，请在窗口中心右键。\n关于更多帮助，请查看 JiYuTrainer_Next 帮助文档。 ", L"JiYuTrainer_Next 提示", MB_ICONINFORMATION);
 			return 0;
 		}
 		case IDM_HELP_GB2: {
@@ -2281,7 +2281,7 @@ INT_PTR CALLBACK JiYuWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
 			break;
 		}
 		case SC_CLOSE: {
-			if (MessageBox(hWnd, L"您真的要关闭广播窗口吗？", L"JiYuTrainer - 提示", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
+			if (MessageBox(hWnd, L"您真的要关闭广播窗口吗？", L"JiYuTrainer_Next - 提示", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
 			{
 				CloseWindow(hWnd);
 				DestroyWindow(hWnd);

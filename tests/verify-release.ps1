@@ -110,4 +110,19 @@ if (-not $hookText.Contains('FakeScreenEnabled')) {
     throw 'The built hook does not contain the replacement setting'
 }
 
+$header = Get-Content (Join-Path $root 'JiYuTrainer\AppPublic.h') -Raw
+if ($header -notmatch '#define\s+CURRENT_VERSION\s+"([^"]+)"') {
+    throw 'CURRENT_VERSION not found'
+}
+$expectedVersion = $Matches[1]
+$versionInfo = (Get-Item -LiteralPath $exePath).VersionInfo
+if ($versionInfo.ProductName -ne 'JiYuTrainer_Next' -or
+    $versionInfo.FileVersion.Trim() -ne $expectedVersion -or
+    $versionInfo.ProductVersion.Trim() -ne $expectedVersion) {
+    throw "Version metadata mismatch: product=$($versionInfo.ProductName) file=$($versionInfo.FileVersion) productVersion=$($versionInfo.ProductVersion)"
+}
+if (-not $exeText.Contains('JiYuTrainer_Next')) {
+    throw 'The built executable does not contain the new product name'
+}
+
 Write-Host "OK Release/Win32 artifact"
