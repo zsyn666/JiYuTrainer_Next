@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "ConfigWindow.h"
 #include "CommonWindow.h"
 #include "resource.h"
@@ -10,6 +10,51 @@ extern Logger* currentLogger;
 extern int screenWidth, screenHeight;
 
 SettingHlp* currentSettings;
+
+static std::wstring HotkeyKeyName(int vk)
+{
+	if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) return std::wstring(1, (wchar_t)vk);
+	if (vk >= 112 && vk <= 123) return L"F" + std::to_wstring(vk - 111);
+	switch (vk) {
+	case 8: return L"Backspace";
+	case 9: return L"Tab";
+	case 13: return L"Enter";
+	case 32: return L"Space";
+	case 33: return L"PageUp";
+	case 34: return L"PageDown";
+	case 35: return L"End";
+	case 36: return L"Home";
+	case 37: return L"Left";
+	case 38: return L"Up";
+	case 39: return L"Right";
+	case 40: return L"Down";
+	case 45: return L"Insert";
+	case 46: return L"Delete";
+	case 186: return L";";
+	case 187: return L"=";
+	case 188: return L",";
+	case 189: return L"-";
+	case 190: return L".";
+	case 191: return L"/";
+	case 192: return L"`";
+	case 219: return L"[";
+	case 220: return L"\\";
+	case 221: return L"]";
+	case 222: return L"'";
+	}
+	return L"Key" + std::to_wstring(vk);
+}
+
+static std::wstring HotkeyText(int code)
+{
+	if (!code) return L"点击设置";
+	int mods = (code >> 8) & 255;
+	std::wstring text;
+	if (mods & 2) text += L"Ctrl + ";
+	if (mods & 4) text += L"Alt + ";
+	if (mods & 1) text += L"Shift + ";
+	return text + HotkeyKeyName(code & 255);
+}
 
 class SettingsWindow : public CommonWindow, public sciter::host<SettingsWindow>
 {
@@ -31,6 +76,7 @@ protected:
 
 private:
 	sciter::dom::element root;
+	bool loadingSettings = false;
 	sciter::dom::element Get(const wchar_t* id) { return sciter::dom::element(root.get_element_by_id(id)); }
 	void InitSettings();
 	void SaveSettings();
@@ -94,6 +140,7 @@ bool SettingsWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type
 		if (id == L"tab_debug") { SetPage(true); return true; }
 	}
 	else if (type == BUTTON_STATE_CHANGED) {
+		if (loadingSettings) return false;
 		if (id == L"check_disable_driver") {
 			sciter::dom::element selfProtect = root.get_element_by_id(L"check_self_protect");
 			if (ele.get_value().get(false))
@@ -122,6 +169,7 @@ void SettingsWindow::SetPage(bool debug)
 
 void SettingsWindow::InitSettings()
 {
+	loadingSettings = true;
 	auto check = [&](const wchar_t* id, LPCWSTR key, bool defaultValue) {
 		Get(id).set_value(sciter::value(currentSettings->GetSettingBool(key, defaultValue)));
 	};
@@ -157,10 +205,12 @@ void SettingsWindow::InitSettings()
 		enableController.set_state(STATE_DISABLED, 0, true);
 	}
 
-	root.call_function("setHotkeyValue", sciter::value(L"hotkey_fk"), sciter::value(L"hotkey_fk_value"),
-		sciter::value(currentSettings->GetSettingInt(L"HotKeyFakeFull", 1606)));
-	root.call_function("setHotkeyValue", sciter::value(L"hotkey_showhide"), sciter::value(L"hotkey_showhide_value"),
-		sciter::value(currentSettings->GetSettingInt(L"HotKeyShowHide", 1604)));
+	int hotKeyFakeFull = currentSettings->GetSettingInt(L"HotKeyFakeFull", 1606);
+	Get(L"hotkey_fk").set_text(HotkeyText(hotKeyFakeFull).c_str());
+	Get(L"hotkey_fk_value").set_value(sciter::value(std::to_wstring(hotKeyFakeFull).c_str()));
+	int hotKeyShowHide = currentSettings->GetSettingInt(L"HotKeyShowHide", 1604);
+	Get(L"hotkey_showhide").set_text(HotkeyText(hotKeyShowHide).c_str());
+	Get(L"hotkey_showhide_value").set_value(sciter::value(std::to_wstring(hotKeyShowHide).c_str()));
 
 	std::wstring* killProcess = currentSettings->GetSettingStrPtr(L"KillProcess", L"NtTerminateProcess");
 	Get(L"radio_kill_tp").set_value(sciter::value(StrEqual(killProcess->c_str(), L"TerminateProcess")));
@@ -177,6 +227,7 @@ void SettingsWindow::InitSettings()
 	std::wstring* injectMode = currentSettings->GetSettingStrPtr(L"InjectMode", L"RemoteThread");
 	Get(L"select_inject_mode").set_value(sciter::value(injectMode->c_str()));
 	FreeStringPtr(injectMode);
+	loadingSettings = false;
 }
 
 void SettingsWindow::SaveSettings()
