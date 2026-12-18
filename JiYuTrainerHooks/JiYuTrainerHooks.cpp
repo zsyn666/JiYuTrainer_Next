@@ -80,6 +80,7 @@ HWND mainWindow;
 HMENU hMenuGb = NULL;
 HMENU hMenuGbP;
 HANDLE hThreadMain = NULL;
+volatile LONG g_msgCenterClosing = 0;
 LRESULT hWndOpConformRs = 0;
 LRESULT hWndOutOfControlConformRs = 0;
 INT screenWidth, screenHeight;
@@ -321,7 +322,7 @@ void VUnloadAll() {
 
 	if (loaded)
 	{
-		VCloseMsgCenter();
+		if (!VCloseMsgCenter()) return;
 		VCloseFuckDrivers();
 		jiYuWnds.clear();
 		jiYuWndCanSize.clear();
@@ -439,7 +440,7 @@ DWORD WINAPI VMsgCenterRunThread(LPVOID lpThreadParameter) {
 	hListBoxStatus = GetDlgItem(hWndMsgCenter, IDC_STATUS_LIST);
 
 	MSG msg;
-	while (GetMessage(&msg, nullptr, 0, 0))
+	while (!g_msgCenterClosing && GetMessage(&msg, nullptr, 0, 0))
 	{
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
@@ -543,20 +544,27 @@ void VLaterInit()
 	}
 }
 void VCreateMsgCenter() {
+	InterlockedExchange(&g_msgCenterClosing, 0);
 	hThreadMain = CreateThread(NULL, NULL, VMsgCenterRunThread, NULL, NULL, NULL);
 }
-void VCloseMsgCenter() {
+bool VCloseMsgCenter() {
 	if (IsWindow(hWndMsgCenter)) {
+		InterlockedExchange(&g_msgCenterClosing, 1);
 		if (GetWindowThreadProcessId(hWndMsgCenter, NULL) == GetCurrentThreadId())
 			DestroyWindow(hWndMsgCenter);
-		else
-			SendMessageTimeout(hWndMsgCenter, WM_CLOSE, 0, 0, SMTO_ABORTIFHUNG, 1000, NULL);
-		hWndMsgCenter = NULL;
+		else {
+			DWORD_PTR result = 0;
+			if (!SendMessageTimeout(hWndMsgCenter, WM_CLOSE, 0, 0, SMTO_ABORTIFHUNG, 1000, &result))
+				return false;
+			hWndMsgCenter = NULL;
+		}
+		if (hWndMsgCenter) hWndMsgCenter = NULL;
 	}
 	if (hThreadMain) {
 		CloseHandle(hThreadMain);
 		hThreadMain = NULL;
 	}
+	return true;
 }
 void VHandleMsg(LPWSTR buff) {
 	wstring act(buff);
@@ -786,6 +794,7 @@ void VSendMessageBack(LPCWSTR buff, HWND hDlg) {
 		}
 		else {
 			VShowOutOfControlDlg();
+			if (g_msgCenterClosing) return;
 			if (hWndOutOfControlConformRs == IDC_KILL) {
 				TerminateProcess(GetCurrentProcess(), 0);
 			}
@@ -1087,10 +1096,15 @@ BOOL VShowOutOfControlDlg() {
 	UpdateWindow(hWnd);
 
 	MSG msg;
-	while (GetMessage(&msg, nullptr, 0, 0))
+	while (!g_msgCenterClosing && GetMessage(&msg, nullptr, 0, 0))
 	{
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
+	}
+
+	if (g_msgCenterClosing) {
+		if (IsWindow(hWnd)) DestroyWindow(hWnd);
+		return FALSE;
 	}
 
 	return hWndOutOfControlConformRs == IDYES;
@@ -1107,10 +1121,15 @@ BOOL VShowOpConfirmDialog(LPCWSTR file, LPCWSTR pararm) {
 	UpdateWindow(hWnd);
 
 	MSG msg;
-	while (GetMessage(&msg, nullptr, 0, 0))
+	while (!g_msgCenterClosing && GetMessage(&msg, nullptr, 0, 0))
 	{
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
+	}
+
+	if (g_msgCenterClosing) {
+		if (IsWindow(hWnd)) DestroyWindow(hWnd);
+		return FALSE;
 	}
 
 	if (allowNextRunOp) {

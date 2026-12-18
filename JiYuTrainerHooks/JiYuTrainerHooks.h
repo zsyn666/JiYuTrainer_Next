@@ -33,7 +33,7 @@ void VParamInit();
 
 void VCreateMsgCenter();
 DWORD WINAPI VMsgCenterRunThread(LPVOID lpThreadParameter);
-void VCloseMsgCenter();
+bool VCloseMsgCenter();
 
 void VHandleMsg(LPWSTR buff);
 void VOutPutStatus(const wchar_t * str, ...);
