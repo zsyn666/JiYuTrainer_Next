@@ -23,8 +23,6 @@
             position: absolute;
             left: 0; top: 0; right: 0; bottom: 0;
             border: 2px solid #161510;
-            pointer-events: none;
-            z-index: 100;
         }
         .rule { position: absolute; height: 2px; background: #161510; }
         #top-rule { left: 26px; top: 61px; width: 728px; }
@@ -438,23 +436,6 @@
         bindHotkey("hotkey_fk", "hotkey_fk_value");
         bindHotkey("hotkey_showhide", "hotkey_showhide_value");
 
-        // Drag the borderless window by its masthead.
-        (function() {
-            var xoff = 0, yoff = 0;
-            var dragging = false;
-            var dragTarget = document.getElementById("top-rule");
-            view.root.on("mousedown", function(evt) {
-                var t = evt.target;
-                if (t.id != "top-rule" && t.id != "brand") return;
-                xoff = evt.x; yoff = evt.y; dragging = true;
-                view.root.capture(true);
-                while (dragging) view.doEvent();
-            });
-            view.root.on("mousemove", function(evt) {
-                if (dragging) view.move(evt.xScreen - xoff, evt.yScreen - yoff, true);
-            });
-            view.root.on("mouseup", function() { if (dragging) { dragging = false; view.root.capture(false); } });
-        })();
     </script>
 </body>
 </html>
