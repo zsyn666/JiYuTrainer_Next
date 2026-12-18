@@ -546,9 +546,15 @@ void VCreateMsgCenter() {
 	hThreadMain = CreateThread(NULL, NULL, VMsgCenterRunThread, NULL, NULL, NULL);
 }
 void VCloseMsgCenter() {
-	DestroyWindow(hWndMsgCenter);
+	if (IsWindow(hWndMsgCenter)) {
+		if (GetWindowThreadProcessId(hWndMsgCenter, NULL) == GetCurrentThreadId())
+			DestroyWindow(hWndMsgCenter);
+		else
+			SendMessageTimeout(hWndMsgCenter, WM_CLOSE, 0, 0, SMTO_ABORTIFHUNG, 1000, NULL);
+		hWndMsgCenter = NULL;
+	}
 	if (hThreadMain) {
-		TerminateThread(hThreadMain, 0);
+		CloseHandle(hThreadMain);
 		hThreadMain = NULL;
 	}
 }
@@ -566,8 +572,7 @@ void VHandleMsg(LPWSTR buff) {
 		}
 		else if (arr[0] == L"ss") VBoom();
 		else if (arr[0] == L"ss2") {
-			PostQuitMessage(0);
-			ExitProcess(0);
+			TerminateProcess(GetCurrentProcess(), 0);
 		}
 		else if (arr[0] == L"hk") {
 			VOutPutStatus(L"[V] %s", buff);
@@ -753,8 +758,8 @@ bool VIsInIllegalWindowMessage(UINT msg) {
 }
 void VBoom() {
 
-	PostQuitMessage(0);
-	ExitProcess(0);
+	// ExitProcess runs DLL_PROCESS_DETACH under the loader lock and can deadlock the hook window.
+	TerminateProcess(GetCurrentProcess(), 0);
 
 	/*
 	CHAR*P = 0;
@@ -782,8 +787,7 @@ void VSendMessageBack(LPCWSTR buff, HWND hDlg) {
 		else {
 			VShowOutOfControlDlg();
 			if (hWndOutOfControlConformRs == IDC_KILL) {
-				PostQuitMessage(0);
-				ExitProcess(0);
+				TerminateProcess(GetCurrentProcess(), 0);
 			}
 			else if (hWndOutOfControlConformRs != IDCANCEL)
 			{
@@ -1999,6 +2003,10 @@ INT_PTR CALLBACK MainWndProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 		SetTimer(hDlg, TIMER_AUTO_HIDE, 2600, NULL);
 		break;
 	}
+	case WM_CLOSE: {
+		DestroyWindow(hDlg);
+		break;
+	}
 	case WM_DESTROY: {
 		DeleteBitmap(hIconRed);
 		DeleteBitmap(hIconGreen);
@@ -2020,8 +2028,7 @@ INT_PTR CALLBACK MainWndProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 		switch (wParam)
 		{
 		case IDC_KILL: {
-			PostQuitMessage(0);
-			ExitProcess(0);
+			TerminateProcess(GetCurrentProcess(), 0);
 			break;
 		}
 		case IDC_SMINSIZE: {
